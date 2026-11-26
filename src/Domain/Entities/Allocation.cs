@@ -11,7 +11,7 @@ public class Allocation
     public Guid? ShelterId { get; set; }
     public Shelter? Shelter { get; set; }
     public Guid? ResourceId { get; set; }
-    public Resources? Resource { get; set; }
+    public Resource? Resource { get; set; }
 
     public int Quantity { get; set; }
     public Guid AllocatedByUserId { get; set; }

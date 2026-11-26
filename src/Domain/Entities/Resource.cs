@@ -3,7 +3,7 @@ using Domain.Enums;
 
 namespace Domain.Entities;
 
-public class Resources
+public class Resource
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
