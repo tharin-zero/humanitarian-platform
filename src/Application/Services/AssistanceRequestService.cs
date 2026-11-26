@@ -38,4 +38,14 @@ public class AssistanceRequestService
         await _repository.AddAsync(request);
         return request;
     }
+
+    public Task<AssistanceRequest?> GetByIdAsync(Guid id)
+    {
+        return _repository.GetByIdAsync(id);
+    }
+
+    public Task<List<AssistanceRequest>> GetByUserAsync(Guid userId)
+    {
+        return _repository.GetByUserAsync(userId);
+    }
 }

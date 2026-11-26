@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
@@ -37,6 +38,28 @@ public class AppDbContext : DbContext
             .HasOne<AssistanceRequest>()
             .WithMany()
             .HasForeignKey(a => a.AssistanceRequestId);
+
+        // seed date for development and testing
+        modelBuilder.Entity<User>().HasData(new User
+        {
+            Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            FullName = "Test Citizen",
+            Email = "citizen@test.local",
+            PasswordHash = "SEED-ONLY-NOT-A-REAL-HASH",
+            Role = UserRole.Citizen,
+            IsActive = true,
+            CreatedAt = new DateTime(2026, 11, 26, 0, 0, 0, DateTimeKind.Utc)
+        });
+
+        modelBuilder.Entity<CrisisEvent>().HasData(new CrisisEvent
+        {
+           Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+           Name = "Southern Province Floods",
+           Description = "Seed Crisis used for testing.",
+           Type = CrisisType.Flood,
+           IsActive = true,
+           StartedAt = new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc)
+        });
 
         // Never delete child records automatically when a parent is deleted
         foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
