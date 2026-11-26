@@ -4,7 +4,7 @@ namespace Application.DTOs;
 
 public record CreateAssistanceRequestDto(
     string Title,
-    string Descrioption,
+    string Description,
     ResourceCategory AidNeeded,
     int PeopleAffected,
     double Latitude,

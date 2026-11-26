@@ -20,7 +20,8 @@ public class AssistanceRequest
 
     public Guid CrisisEventId { get; set; }
     public CrisisEvent? CrisisEvent { get; set; }
-        private static readonly Dictionary<RequestStatus, RequestStatus[]> AllowedTransitions = new()
+
+    private static readonly Dictionary<RequestStatus, RequestStatus[]> AllowedTransitions = new()
     {
         [RequestStatus.Submitted]   = new[] { RequestStatus.UnderReview },
         [RequestStatus.UnderReview] = new[] { RequestStatus.Approved, RequestStatus.Rejected },

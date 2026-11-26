@@ -8,9 +8,9 @@ public class AssistanceRequestService
 {
     private readonly IAssistanceRequestRepository _repository;
 
-    public AssistanceRequestService(IAssistanceRequestRepository reppository)
+    public AssistanceRequestService(IAssistanceRequestRepository repository)
     {
-        _repository = reppository;
+        _repository = repository;
     }
 
     public async Task<AssistanceRequest> SubmitAsync(CreateAssistanceRequestDto dto, Guid userId)
@@ -25,7 +25,7 @@ public class AssistanceRequestService
         {
             Id = Guid.NewGuid(),
             Title = dto.Title,
-            Description = dto.Descrioption,
+            Description = dto.Description,
             AidNeeded = dto.AidNeeded,
             PeopleAffected = dto.PeopleAffected,
             Latitude = dto.Latitude,
