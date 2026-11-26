@@ -1,0 +1,10 @@
+using Domain.Entities;
+using Domain.Enums;
+
+namespace Application.Interfaces;
+
+public interface IResourceRepository
+{
+    Task<List<Resource>> GetByCategoryAsync(ResourceCategory category);
+    Task UpdateAsync(Resource resource);
+}

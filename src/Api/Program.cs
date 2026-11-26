@@ -22,6 +22,8 @@ builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AssistanceRequestService>();
+builder.Services.AddScoped<AiReviewService>();
+builder.Services.AddScoped<AllocationService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

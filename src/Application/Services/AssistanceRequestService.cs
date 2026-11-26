@@ -1,6 +1,7 @@
 using Application.DTOs;
 using Application.Interfaces;
 using Domain.Entities;
+using Domain.Enums;
 
 namespace Application.Services;
 
@@ -42,6 +43,18 @@ public class AssistanceRequestService
     public Task<AssistanceRequest?> GetByIdAsync(Guid id)
     {
         return _repository.GetByIdAsync(id);
+    }
+
+    public async Task<AssistanceRequest?> ChangeStatusAsync(Guid id, RequestStatus next)
+    {
+        var request = await _repository.GetByIdAsync(id);
+        if (request is null)
+            return null;
+
+        // Throws InvalidOperationException if the transition is not allowed.
+        request.ChangeStatus(next);
+        await _repository.UpdateAsync(request);
+        return request;
     }
 
     public Task<List<AssistanceRequest>> GetByUserAsync(Guid userId)

@@ -1,4 +1,6 @@
 using Application.Interfaces;
+using Application.Services;
+using Infrastructure.AI;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Infrastructure.Security;
@@ -15,6 +17,13 @@ public static class DependencyInjection
 
         services.AddScoped<IAssistanceRequestRepository, AssistanceRequestRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IAiRecommendationRepository, AiRecommendationRepository>();
+        services.AddScoped<IAuditRepository, AuditRepository>();
+        services.AddScoped<IUrgencyClassifier, RuleBasedUrgencyClassifier>();
+        services.AddScoped<IAllocationRepository, AllocationRepository>();
+        services.AddScoped<IShelterRepository, ShelterRepository>();
+        services.AddScoped<IResourceRepository, ResourceRepository>();
+        services.AddScoped<IAllocationStrategy, NearestFirstStrategy>();
 
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();

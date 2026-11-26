@@ -50,6 +50,24 @@ public class RequestsController : ControllerBase
         return Ok(AssistanceRequestResponseDto.From(request));
     }
 
+    [HttpPatch("{id:guid}/status")]
+    [Authorize(Roles = "Coordinator,Admin")]
+    public async Task<IActionResult> ChangeStatus(Guid id, ChangeStatusDto dto)
+    {
+        try
+        {
+            var updated = await _service.ChangeStatusAsync(id, dto.Status);
+            if (updated is null)
+                return NotFound();
+
+            return Ok(AssistanceRequestResponseDto.From(updated));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
+    }
+
     [HttpGet("mine")]
     public async Task<IActionResult> GetMine()
     {
