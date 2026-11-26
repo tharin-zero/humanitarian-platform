@@ -45,7 +45,8 @@ public class AppDbContext : DbContext
             Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
             FullName = "Test Citizen",
             Email = "citizen@test.local",
-            PasswordHash = "SEED-ONLY-NOT-A-REAL-HASH",
+            // BCrypt hash of the dev-only password "Citizen123!". Replace before any shared environment.
+            PasswordHash = "$2b$12$V3692I936tFM/cX1p9miBOmwiQm8Jp9lmirzRC11odtdFP3idAkfq",
             Role = UserRole.Citizen,
             IsActive = true,
             CreatedAt = new DateTime(2026, 11, 26, 0, 0, 0, DateTimeKind.Utc)

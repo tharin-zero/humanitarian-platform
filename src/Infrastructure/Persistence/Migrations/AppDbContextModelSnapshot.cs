@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126140242_InitialCreate";
+    public override string LastMigrationId => "20261126165527_SeedRealCitizenPasswordHash";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -343,7 +343,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         Email = "citizen@test.local",
                         FullName = "Test Citizen",
                         IsActive = true,
-                        PasswordHash = "SEED-ONLY-NOT-A-REAL-HASH",
+                        PasswordHash = "$2b$12$V3692I936tFM/cX1p9miBOmwiQm8Jp9lmirzRC11odtdFP3idAkfq",
                         Role = "Citizen"
                     });
             });
