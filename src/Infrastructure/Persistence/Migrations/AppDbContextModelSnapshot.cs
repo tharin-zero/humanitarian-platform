@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126165527_SeedRealCitizenPasswordHash";
+    public override string LastMigrationId => "20261128112050_AddOrganisations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -99,11 +99,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("AssistanceRequestId");
-
                 b.HasIndex("ResourceId");
 
                 b.HasIndex("ShelterId");
+
+                b.HasIndex(new[] { "AssistanceRequestId" }, "IX_Allocations_AssistanceRequestId_Resource")
+                    .IsUnique()
+                    .HasFilter("[ResourceId] IS NOT NULL");
+
+                b.HasIndex(new[] { "AssistanceRequestId" }, "IX_Allocations_AssistanceRequestId_Shelter")
+                    .IsUnique()
+                    .HasFilter("[ShelterId] IS NOT NULL");
 
                 b.ToTable("Allocations");
             });
@@ -231,6 +237,100 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         StartedAt = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Utc),
                         Type = "Flood"
                     });
+            });
+
+        modelBuilder.Entity("Domain.Entities.Notification", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("DeduplicationKey")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<bool>("IsRead")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Message")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "DeduplicationKey")
+                    .IsUnique();
+
+                b.ToTable("Notifications");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Organisation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("ContactEmail")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("ContactPhone")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("RegistrationNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RegistrationNumber")
+                    .IsUnique()
+                    .HasFilter("[RegistrationNumber] IS NOT NULL");
+
+                b.ToTable("Organisations");
             });
 
         modelBuilder.Entity("Domain.Entities.Resource", b =>
@@ -399,6 +499,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("CrisisEvent");
 
                 b.Navigation("RequestedByUser");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Notification", b =>
+            {
+                b.HasOne("Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Domain.Entities.CrisisEvent", b =>

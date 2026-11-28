@@ -1,3 +1,5 @@
+using Domain.Enums;
+
 namespace Domain.Entities;
 
 public class Shelter
@@ -10,6 +12,9 @@ public class Shelter
     public int Capacity { get; set; }
     public int CurrentOccupancy { get; private set; }
     public bool IsOpen { get; set; } = true;
+    public ShelterAvailability Availability { get; set; } = ShelterAvailability.Available;
+    public bool WheelchairAccessible { get; set; }
+    public List<ShelterFacility> Facilities { get; set; } = new();
 
     public int AvailableSpaces => Capacity - CurrentOccupancy;
 

@@ -7,6 +7,24 @@ namespace Infrastructure.Repositories;
 
 public class ShelterRepository : IShelterRepository
 {
+
+    public async Task<bool> TryAdmitAsync(Guid shelterId, int people)
+    {
+        if (people <= 0)
+            return false;
+
+        var affected = await _context.Shelters
+            .Where(s => s.Id == shelterId
+                && s.IsOpen
+                && s.Capacity - s.CurrentOccupancy >= people)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    s => s.CurrentOccupancy,
+                    s => s.CurrentOccupancy + people));
+
+        return affected == 1;
+    }
+
     private readonly AppDbContext _context;
 
     public ShelterRepository(AppDbContext context)
@@ -17,7 +35,7 @@ public class ShelterRepository : IShelterRepository
     public async Task<List<Shelter>> GetOpenAsync()
     {
         return await _context.Shelters
-            .Where(s => s.IsOpen)
+            .Where(s => s.IsOpen && s.Availability == Domain.Enums.ShelterAvailability.Available)
             .ToListAsync();
     }
 

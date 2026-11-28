@@ -23,7 +23,7 @@ public class AiRecommendation
     public void Review(HumanDecision decision, Guid reviewerId, UrgencyLevel? finalUrgency, string? reason)
     {
         if (Decision != HumanDecision.Pending)
-            throw new InvalidOperationException("This recomendation has already been reviewed.");
+            throw new InvalidOperationException("This recommendation has already been reviewed.");
 
         if (decision == HumanDecision.Pending)
             throw new ArgumentException("A review must approve, override or reject.");

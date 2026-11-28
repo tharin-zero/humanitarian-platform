@@ -1,4 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
 using Domain.Enums;
 
 namespace Domain.Entities;
@@ -11,7 +10,9 @@ public class Resource
     public string Unit { get; set; } = string.Empty;
     public int QuantityAvailable { get; private set; }
     public double Latitude { get; set; }
-    public double Longitude {get; set; }
+    public double Longitude { get; set; }
+    public string StorageLocation { get; set; } = string.Empty;
+    public int ReorderLevel { get; set; }
 
     public bool CanFulfill(int quantity)
     {
