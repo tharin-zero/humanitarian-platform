@@ -38,6 +38,7 @@ public static class DependencyInjection
         // Organisation management.
         services.AddScoped<IOrganisationRepository, OrganisationRepository>();
         services.AddScoped<IPhase3Repository, Phase3Repository>();
+        services.AddScoped<IVolunteerRepository, VolunteerRepository>();
 
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();

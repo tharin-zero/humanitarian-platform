@@ -65,7 +65,7 @@ public sealed class ResourceResponseDto
     public bool IsLowStock { get; set; }
 }
 
-public sealed class ResourceStockOperationDto
+public class ResourceStockOperationDto
 {
     [Range(1, 100000000)] public int Quantity { get; set; }
     [Required, StringLength(300, MinimumLength = 3)] public string Reason { get; set; } = string.Empty;

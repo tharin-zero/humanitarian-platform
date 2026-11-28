@@ -104,3 +104,8 @@ Self-registration always creates a Citizen. Admin accounts must be provisioned t
 ## Phase 3 — Shelter and Resource Management
 
 See `PHASE-3-INSTRUCTIONS.md` for the Phase 3 backend features, routes, migration steps, and known limitations.
+
+
+## Phase 4 — Volunteer Management
+
+See `PHASE-4-INSTRUCTIONS.md` for volunteer profile, skills, availability, assignment endpoints and migration steps.

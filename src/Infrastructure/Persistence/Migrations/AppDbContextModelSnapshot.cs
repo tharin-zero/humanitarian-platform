@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128112050_AddOrganisations";
+    public override string LastMigrationId => "20261128122524_CompletePhase3ShelterResourceManagement";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -351,10 +351,19 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
 
                 b.Property<int>("QuantityAvailable")
                     .HasColumnType("int");
+
+                b.Property<int>("ReorderLevel")
+                    .HasColumnType("int");
+
+                b.Property<string>("StorageLocation")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
 
                 b.Property<string>("Unit")
                     .IsRequired()
@@ -365,6 +374,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Resources");
             });
 
+        modelBuilder.Entity("Domain.Entities.ResourceMovement", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("AssistanceRequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("OccurredAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("PerformedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<Guid>("ResourceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ResourceId", "OccurredAt");
+
+                b.ToTable("ResourceMovements");
+            });
+
         modelBuilder.Entity("Domain.Entities.Shelter", b =>
             {
                 b.Property<Guid>("Id")
@@ -372,6 +418,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Address")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Availability")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
@@ -392,11 +443,39 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<bool>("WheelchairAccessible")
+                    .HasColumnType("bit");
 
                 b.HasKey("Id");
 
                 b.ToTable("Shelters");
+            });
+
+        modelBuilder.Entity("Domain.Entities.ShelterFacility", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("IsAccessible")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<Guid>("ShelterId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ShelterId");
+
+                b.ToTable("ShelterFacilities");
             });
 
         modelBuilder.Entity("Domain.Entities.User", b =>
@@ -510,9 +589,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Domain.Entities.ResourceMovement", b =>
+            {
+                b.HasOne("Domain.Entities.Resource", null)
+                    .WithMany()
+                    .HasForeignKey("ResourceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Domain.Entities.ShelterFacility", b =>
+            {
+                b.HasOne("Domain.Entities.Shelter", null)
+                    .WithMany("Facilities")
+                    .HasForeignKey("ShelterId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Domain.Entities.CrisisEvent", b =>
             {
                 b.Navigation("Requests");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Shelter", b =>
+            {
+                b.Navigation("Facilities");
             });
 #pragma warning restore 612, 618
     }

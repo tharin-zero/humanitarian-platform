@@ -36,6 +36,7 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<CrisisEventService>();
 builder.Services.AddScoped<OrganisationService>();
 builder.Services.AddScoped<Phase3ManagementService>();
+builder.Services.AddScoped<VolunteerService>();
 
 // Standardized API error responses.
 builder.Services.AddProblemDetails();

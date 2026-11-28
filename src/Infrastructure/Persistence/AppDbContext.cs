@@ -23,6 +23,10 @@ public class AppDbContext : DbContext
     public DbSet<Organisation> Organisations => Set<Organisation>();
     public DbSet<ShelterFacility> ShelterFacilities => Set<ShelterFacility>();
     public DbSet<ResourceMovement> ResourceMovements => Set<ResourceMovement>();
+    public DbSet<Volunteer> Volunteers => Set<Volunteer>();
+    public DbSet<VolunteerSkill> VolunteerSkills => Set<VolunteerSkill>();
+    public DbSet<VolunteerAvailability> VolunteerAvailabilities => Set<VolunteerAvailability>();
+    public DbSet<VolunteerAssignment> VolunteerAssignments => Set<VolunteerAssignment>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -92,6 +96,19 @@ public class AppDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<ResourceMovement>()
             .HasIndex(m => new { m.ResourceId, m.OccurredAt });
+
+        // Volunteer management relationships and constraints.
+        modelBuilder.Entity<Volunteer>().HasIndex(v => v.UserId).IsUnique();
+        modelBuilder.Entity<Volunteer>().HasOne(v => v.User).WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Volunteer>().HasOne(v => v.Organisation).WithMany().HasForeignKey(v => v.OrganisationId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<VolunteerSkill>().Property(s => s.Name).HasMaxLength(80);
+        modelBuilder.Entity<VolunteerSkill>().HasOne<Volunteer>().WithMany(v => v.Skills).HasForeignKey(s => s.VolunteerId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<VolunteerAvailability>().HasOne<Volunteer>().WithMany(v => v.Availability).HasForeignKey(a => a.VolunteerId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<VolunteerAssignment>().Property(a => a.Title).HasMaxLength(150);
+        modelBuilder.Entity<VolunteerAssignment>().Property(a => a.OperationalArea).HasMaxLength(150);
+        modelBuilder.Entity<VolunteerAssignment>().HasOne(a => a.Volunteer).WithMany(v => v.Assignments).HasForeignKey(a => a.VolunteerId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<VolunteerAssignment>().HasOne(a => a.CrisisEvent).WithMany().HasForeignKey(a => a.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<VolunteerAssignment>().HasIndex(a => new { a.VolunteerId, a.StartsAt, a.EndsAt });
 
         // Organisation constraints.
         modelBuilder.Entity<Organisation>()
