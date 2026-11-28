@@ -8,6 +8,24 @@ namespace Infrastructure.Repositories;
 
 public class ResourceRepository : IResourceRepository
 {
+
+    public async Task<bool> TryAllocateAsync(Guid resourceId, int quantity)
+    {
+        if (quantity <= 0)
+            return false;
+
+        var affected = await _context.Resources
+            .Where(r => r.Id == resourceId
+                && r.QuantityAvailable >= quantity)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    r => r.QuantityAvailable,
+                    r => r.QuantityAvailable - quantity));
+
+        return affected == 1;
+    }
+
+
     private readonly AppDbContext _context;
 
     public ResourceRepository(AppDbContext context)

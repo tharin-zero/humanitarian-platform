@@ -1,3 +1,4 @@
+
 using System.IdentityModel.Tokens.Jwt;
 using Application.DTOs;
 using Application.Services;
@@ -6,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
-// AI review is staff-only. Citizens cannot request or decide reviews.
 [ApiController]
 [Authorize(Roles = "Coordinator,Admin")]
 [Route("api/requests/{requestId:guid}/ai-review")]
@@ -19,20 +19,34 @@ public class AiReviewController : ControllerBase
         _service = service;
     }
 
-    private Guid CurrentUserId => Guid.Parse(User.FindFirst(JwtRegisteredClaimNames.Sub)!.Value);
+    private bool TryGetCurrentUserId(out Guid userId)
+    {
+        var claim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+        return Guid.TryParse(claim, out userId);
+    }
 
-    // Asks the AI for an urgency suggestion.
     [HttpPost]
     public async Task<IActionResult> Create(Guid requestId)
     {
+        if (!TryGetCurrentUserId(out var userId))
+            return Unauthorized();
+
         try
         {
-            var recommendation = await _service.RequestReviewAsync(requestId, CurrentUserId);
+            var recommendation = await _service.RequestReviewAsync(
+                requestId, userId);
+
             if (recommendation is null)
                 return NotFound();
 
-            return CreatedAtAction(nameof(GetLatest), new { requestId },
+            return CreatedAtAction(
+                nameof(GetLatest),
+                new { requestId },
                 AiRecommendationResponseDto.From(recommendation));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
         }
         catch (InvalidOperationException ex)
         {
@@ -43,25 +57,50 @@ public class AiReviewController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetLatest(Guid requestId)
     {
-        var recommendation = await _service.GetLatestAsync(requestId);
-        if (recommendation is null)
-            return NotFound();
+        if (!TryGetCurrentUserId(out var userId))
+            return Unauthorized();
 
-        return Ok(AiRecommendationResponseDto.From(recommendation));
-    }
-
-    // A human approves, overrides or rejects the latest suggestion.
-    [HttpPost("decision")]
-    public async Task<IActionResult> Decide(Guid requestId, ReviewRecommendationDto dto)
-    {
         try
         {
-            var recommendation = await _service.ReviewLatestAsync(
-                requestId, CurrentUserId, dto.Decision, dto.FinalUrgency, dto.Reason);
+            var recommendation = await _service.GetLatestAsync(
+                requestId, userId);
+
             if (recommendation is null)
                 return NotFound();
 
             return Ok(AiRecommendationResponseDto.From(recommendation));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+    }
+
+    [HttpPost("decision")]
+    public async Task<IActionResult> Decide(
+        Guid requestId,
+        ReviewRecommendationDto dto)
+    {
+        if (!TryGetCurrentUserId(out var userId))
+            return Unauthorized();
+
+        try
+        {
+            var recommendation = await _service.ReviewLatestAsync(
+                requestId,
+                userId,
+                dto.Decision,
+                dto.FinalUrgency,
+                dto.Reason);
+
+            if (recommendation is null)
+                return NotFound();
+
+            return Ok(AiRecommendationResponseDto.From(recommendation));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
         }
         catch (InvalidOperationException ex)
         {

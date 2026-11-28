@@ -1,3 +1,4 @@
+
 using Application.Interfaces;
 using Domain.Entities;
 using Domain.Enums;
@@ -6,8 +7,11 @@ namespace Application.Services;
 
 public class AllocationService
 {
-    // Only approved requests can receive shelter or aid
-    private static readonly RequestStatus[] AllocatableStatuses = { RequestStatus.Approved, RequestStatus.InProgress };
+    private static readonly RequestStatus[] AllocatableStatuses =
+    {
+        RequestStatus.Approved,
+        RequestStatus.InProgress
+    };
 
     private readonly IAssistanceRequestRepository _requests;
     private readonly IShelterRepository _shelters;
@@ -15,6 +19,8 @@ public class AllocationService
     private readonly IAllocationRepository _allocations;
     private readonly IAuditRepository _audit;
     private readonly IAllocationStrategy _strategy;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserRepository _users;
 
     public AllocationService(
         IAssistanceRequestRepository requests,
@@ -22,7 +28,9 @@ public class AllocationService
         IResourceRepository resources,
         IAllocationRepository allocations,
         IAuditRepository audit,
-        IAllocationStrategy strategy)
+        IAllocationStrategy strategy,
+        IUnitOfWork unitOfWork,
+        IUserRepository users)
     {
         _requests = requests;
         _shelters = shelters;
@@ -30,90 +38,142 @@ public class AllocationService
         _allocations = allocations;
         _audit = audit;
         _strategy = strategy;
+        _unitOfWork = unitOfWork;
+        _users = users;
     }
 
-    // Places the request's people in the best open shelter.
-    // Returns null if the request doesn't exist. Throws InvalidOperationException on a conflict.
-    public async Task<Allocation?> AllocateShelterAsync(Guid requestId, Guid actorId)
+    private async Task EnsureAuthorizedStaffAsync(Guid userId)
     {
-        var request = await LoadAllocatableAsync(requestId);
-        if (request is null)
-            return null;
+        var user = await _users.GetByIdAsync(userId);
 
-        var existing = await _allocations.GetByRequestAsync(requestId);
-        if (existing.Any(a => a.ShelterId is not null))
-            throw new InvalidOperationException("This request already has a shelter allocation.");
-
-        var shelter = _strategy.PickShelter(request, await _shelters.GetOpenAsync());
-        if (shelter is null)
-            throw new InvalidOperationException("No open shelter has space for this request.");
-
-        shelter.Admit(request.PeopleAffected);
-        await _shelters.UpdateAsync(shelter);
-
-        var allocation = new Allocation
+        if (user is null ||
+            !user.IsActive ||
+            (user.Role != UserRole.Coordinator &&
+             user.Role != UserRole.Admin))
         {
-            Id = Guid.NewGuid(),
-            AssistanceRequestId = request.Id,
-            ShelterId = shelter.Id,
-            Quantity = request.PeopleAffected,
-            AllocatedByUserId = actorId,
-            AllocatedAt = DateTime.UtcNow
-        };
-        await _allocations.AddAsync(allocation);
-
-        await _audit.AddAsync(new AuditEvent
-        {
-            Action = "ShelterAllocated",
-            EntityType = nameof(Allocation),
-            EntityId = allocation.Id,
-            PerformedByUserId = actorId,
-            Details = $"Allocated {request.PeopleAffected} people to shelter {shelter.Name} for request {request.Id}."
-        });
-
-        return allocation;
+            throw new UnauthorizedAccessException(
+                "Only active Coordinators and Administrators can perform allocations.");
+        }
     }
 
-    // Reserves aid of the request's category from the best stocked resource.
-    // Returns null if the request doesn't exist. Throws InvalidOperationException on a conflict.
-    public async Task<Allocation?> AllocateResourceAsync(Guid requestId, Guid actorId)
+    public async Task<Allocation?> AllocateShelterAsync(
+        Guid requestId,
+        Guid actorId)
     {
-        var request = await LoadAllocatableAsync(requestId);
-        if (request is null)
-            return null;
+        await EnsureAuthorizedStaffAsync(actorId);
 
-        var existing = await _allocations.GetByRequestAsync(requestId);
-        if (existing.Any(a => a.ResourceId is not null))
-            throw new InvalidOperationException("This request already has a resource allocation.");
-
-        var resource = _strategy.PickResource(request, await _resources.GetByCategoryAsync(request.AidNeeded));
-        if (resource is null)
-            throw new InvalidOperationException($"No {request.AidNeeded} resource has enough stock for this request.");
-
-        resource.Allocate(request.PeopleAffected);
-        await _resources.UpdateAsync(resource);
-
-        var allocation = new Allocation
+        return await _unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            Id = Guid.NewGuid(),
-            AssistanceRequestId = request.Id,
-            ResourceId = resource.Id,
-            Quantity = request.PeopleAffected,
-            AllocatedByUserId = actorId,
-            AllocatedAt = DateTime.UtcNow
-        };
-        await _allocations.AddAsync(allocation);
+            var request = await LoadAllocatableAsync(requestId);
 
-        await _audit.AddAsync(new AuditEvent
-        {
-            Action = "ResourceAllocated",
-            EntityType = nameof(Allocation),
-            EntityId = allocation.Id,
-            PerformedByUserId = actorId,
-            Details = $"Allocated {request.PeopleAffected} units of {request.AidNeeded} from {resource.Name} for request {request.Id}."
+            if (request is null)
+                return null;
+
+            var existing = await _allocations.GetByRequestAsync(requestId);
+
+            if (existing.Any(a => a.ShelterId is not null))
+                throw new InvalidOperationException(
+                    "This request already has a shelter allocation.");
+
+            var shelter = _strategy.PickShelter(
+                request,
+                await _shelters.GetOpenAsync());
+
+            if (shelter is null)
+                throw new InvalidOperationException(
+                    "No open shelter has space for this request.");
+
+            var admitted = await _shelters.TryAdmitAsync(
+                shelter.Id,
+                request.PeopleAffected);
+
+            if (!admitted)
+                throw new InvalidOperationException(
+                    "The selected shelter no longer has enough available space. Please retry.");
+
+            var allocation = new Allocation
+            {
+                Id = Guid.NewGuid(),
+                AssistanceRequestId = request.Id,
+                ShelterId = shelter.Id,
+                Quantity = request.PeopleAffected,
+                AllocatedByUserId = actorId,
+                AllocatedAt = DateTime.UtcNow
+            };
+
+            await _allocations.AddAsync(allocation);
+
+            await _audit.AddAsync(new AuditEvent
+            {
+                Action = "ShelterAllocated",
+                EntityType = nameof(Allocation),
+                EntityId = allocation.Id,
+                PerformedByUserId = actorId,
+                Details = $"Allocated {request.PeopleAffected} people to shelter {shelter.Name} for request {request.Id}."
+            });
+
+            return allocation;
         });
+    }
 
-        return allocation;
+    public async Task<Allocation?> AllocateResourceAsync(
+        Guid requestId,
+        Guid actorId)
+    {
+        await EnsureAuthorizedStaffAsync(actorId);
+
+        return await _unitOfWork.ExecuteInTransactionAsync(async () =>
+        {
+            var request = await LoadAllocatableAsync(requestId);
+
+            if (request is null)
+                return null;
+
+            var existing = await _allocations.GetByRequestAsync(requestId);
+
+            if (existing.Any(a => a.ResourceId is not null))
+                throw new InvalidOperationException(
+                    "This request already has a resource allocation.");
+
+            var resource = _strategy.PickResource(
+                request,
+                await _resources.GetByCategoryAsync(request.AidNeeded));
+
+            if (resource is null)
+                throw new InvalidOperationException(
+                    $"No {request.AidNeeded} resource has enough stock for this request.");
+
+            var allocated = await _resources.TryAllocateAsync(
+                resource.Id,
+                request.PeopleAffected);
+
+            if (!allocated)
+                throw new InvalidOperationException(
+                    "The selected resource no longer has enough stock. Please retry.");
+
+            var allocation = new Allocation
+            {
+                Id = Guid.NewGuid(),
+                AssistanceRequestId = request.Id,
+                ResourceId = resource.Id,
+                Quantity = request.PeopleAffected,
+                AllocatedByUserId = actorId,
+                AllocatedAt = DateTime.UtcNow
+            };
+
+            await _allocations.AddAsync(allocation);
+
+            await _audit.AddAsync(new AuditEvent
+            {
+                Action = "ResourceAllocated",
+                EntityType = nameof(Allocation),
+                EntityId = allocation.Id,
+                PerformedByUserId = actorId,
+                Details = $"Allocated {request.PeopleAffected} units of {request.AidNeeded} from {resource.Name} for request {request.Id}."
+            });
+
+            return allocation;
+        });
     }
 
     public Task<List<Allocation>> GetForRequestAsync(Guid requestId)
@@ -121,14 +181,17 @@ public class AllocationService
         return _allocations.GetByRequestAsync(requestId);
     }
 
-    private async Task<AssistanceRequest?> LoadAllocatableAsync(Guid requestId)
+    private async Task<AssistanceRequest?> LoadAllocatableAsync(
+        Guid requestId)
     {
         var request = await _requests.GetByIdAsync(requestId);
+
         if (request is null)
             return null;
 
         if (!AllocatableStatuses.Contains(request.Status))
-            throw new InvalidOperationException($"Allocation needs an approved request. This one is {request.Status}.");
+            throw new InvalidOperationException(
+                $"Allocation needs an approved request. This one is {request.Status}.");
 
         return request;
     }
