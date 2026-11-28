@@ -109,3 +109,4 @@ See `PHASE-3-INSTRUCTIONS.md` for the Phase 3 backend features, routes, migratio
 ## Phase 4 — Volunteer Management
 
 See `PHASE-4-INSTRUCTIONS.md` for volunteer profile, skills, availability, assignment endpoints and migration steps.
+\n\n## Phase 5 – Donation Management\nSee `PHASE-5-INSTRUCTIONS.md` for the donor, campaign, donation and allocation API workflows and migration instructions.\n

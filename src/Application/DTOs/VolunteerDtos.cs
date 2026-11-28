@@ -4,7 +4,7 @@ namespace Application.DTOs;
 public sealed record VolunteerProfileDto(Guid Id, Guid UserId, string FullName, string Email, Guid? OrganisationId, string Phone, string Address, string EmergencyContactName, string EmergencyContactPhone, string? Notes, VolunteerStatus Status, List<VolunteerSkillDto> Skills, List<VolunteerAvailabilityDto> Availability, DateTime CreatedAt);
 public sealed record VolunteerSkillDto(Guid Id, string Name, string? Proficiency);
 public sealed record VolunteerAvailabilityDto(Guid Id, DateTime AvailableFrom, DateTime AvailableTo, string? OperationalArea, string? Notes);
-public sealed class CreateVolunteerProfileDto
+public class CreateVolunteerProfileDto
 {
     [Required, StringLength(30, MinimumLength=7)] public string Phone { get; set; } = string.Empty;
     [Required, StringLength(500, MinimumLength=5)] public string Address { get; set; } = string.Empty;
