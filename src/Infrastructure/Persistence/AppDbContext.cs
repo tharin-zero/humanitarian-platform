@@ -27,6 +27,10 @@ public class AppDbContext : DbContext
     public DbSet<VolunteerSkill> VolunteerSkills => Set<VolunteerSkill>();
     public DbSet<VolunteerAvailability> VolunteerAvailabilities => Set<VolunteerAvailability>();
     public DbSet<VolunteerAssignment> VolunteerAssignments => Set<VolunteerAssignment>();
+    public DbSet<Donor> Donors => Set<Donor>();
+    public DbSet<DonationCampaign> DonationCampaigns => Set<DonationCampaign>();
+    public DbSet<Donation> Donations => Set<Donation>();
+    public DbSet<DonationAllocation> DonationAllocations => Set<DonationAllocation>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -109,6 +113,24 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<VolunteerAssignment>().HasOne(a => a.Volunteer).WithMany(v => v.Assignments).HasForeignKey(a => a.VolunteerId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<VolunteerAssignment>().HasOne(a => a.CrisisEvent).WithMany().HasForeignKey(a => a.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<VolunteerAssignment>().HasIndex(a => new { a.VolunteerId, a.StartsAt, a.EndsAt });
+
+        // Donation management relationships and indexes.
+        modelBuilder.Entity<Donor>().Property(x => x.Name).HasMaxLength(150);
+        modelBuilder.Entity<Donor>().Property(x => x.Email).HasMaxLength(256);
+        modelBuilder.Entity<Donor>().HasIndex(x => x.UserId).IsUnique().HasFilter("[UserId] IS NOT NULL");
+        modelBuilder.Entity<DonationCampaign>().Property(x => x.Name).HasMaxLength(150);
+        modelBuilder.Entity<DonationCampaign>().Property(x => x.Currency).HasMaxLength(3);
+        modelBuilder.Entity<Donation>().Property(x => x.Currency).HasMaxLength(3);
+        modelBuilder.Entity<Donation>().Property(x => x.MaterialName).HasMaxLength(150);
+        modelBuilder.Entity<Donation>().HasOne<Donor>().WithMany().HasForeignKey(x => x.DonorId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<DonationCampaign>().HasOne<CrisisEvent>().WithMany().HasForeignKey(x => x.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Donation>().HasOne<DonationCampaign>().WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Donation>().HasOne<CrisisEvent>().WithMany().HasForeignKey(x => x.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<DonationAllocation>().HasOne<CrisisEvent>().WithMany().HasForeignKey(x => x.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<DonationAllocation>().HasOne<Shelter>().WithMany().HasForeignKey(x => x.ShelterId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<DonationAllocation>().HasOne<Donation>().WithMany().HasForeignKey(x => x.DonationId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Donation>().HasIndex(x => new { x.DonorId, x.CreatedAt });
+        modelBuilder.Entity<Donation>().HasIndex(x => new { x.CampaignId, x.Status });
 
         // Organisation constraints.
         modelBuilder.Entity<Organisation>()

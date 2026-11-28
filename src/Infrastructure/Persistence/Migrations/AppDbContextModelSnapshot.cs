@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128122524_CompletePhase3ShelterResourceManagement";
+    public override string LastMigrationId => "20261128124951_AddVolunteerManagement";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -527,6 +527,178 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Domain.Entities.Volunteer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("EmergencyContactName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("EmergencyContactPhone")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Notes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid?>("OrganisationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Phone")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganisationId");
+
+                b.HasIndex("UserId")
+                    .IsUnique();
+
+                b.ToTable("Volunteers");
+            });
+
+        modelBuilder.Entity("Domain.Entities.VolunteerAssignment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("AcceptedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("AssignedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("CompletionNotes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("CrisisEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("EndsAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("OperationalArea")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<Guid?>("OrganisationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("StartsAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<DateTime?>("VerifiedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("VerifiedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("VolunteerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CrisisEventId");
+
+                b.HasIndex("VolunteerId", "StartsAt", "EndsAt");
+
+                b.ToTable("VolunteerAssignments");
+            });
+
+        modelBuilder.Entity("Domain.Entities.VolunteerAvailability", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("AvailableFrom")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("AvailableTo")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Notes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("OperationalArea")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid>("VolunteerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VolunteerId");
+
+                b.ToTable("VolunteerAvailabilities");
+            });
+
+        modelBuilder.Entity("Domain.Entities.VolunteerSkill", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<string>("Proficiency")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid>("VolunteerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VolunteerId");
+
+                b.ToTable("VolunteerSkills");
+            });
+
         modelBuilder.Entity("Domain.Entities.AiRecommendation", b =>
             {
                 b.HasOne("Domain.Entities.AssistanceRequest", null)
@@ -607,6 +779,61 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Domain.Entities.Volunteer", b =>
+            {
+                b.HasOne("Domain.Entities.Organisation", "Organisation")
+                    .WithMany()
+                    .HasForeignKey("OrganisationId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Domain.Entities.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Organisation");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Domain.Entities.VolunteerAssignment", b =>
+            {
+                b.HasOne("Domain.Entities.CrisisEvent", "CrisisEvent")
+                    .WithMany()
+                    .HasForeignKey("CrisisEventId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Volunteer", "Volunteer")
+                    .WithMany("Assignments")
+                    .HasForeignKey("VolunteerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("CrisisEvent");
+
+                b.Navigation("Volunteer");
+            });
+
+        modelBuilder.Entity("Domain.Entities.VolunteerAvailability", b =>
+            {
+                b.HasOne("Domain.Entities.Volunteer", null)
+                    .WithMany("Availability")
+                    .HasForeignKey("VolunteerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Domain.Entities.VolunteerSkill", b =>
+            {
+                b.HasOne("Domain.Entities.Volunteer", null)
+                    .WithMany("Skills")
+                    .HasForeignKey("VolunteerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Domain.Entities.CrisisEvent", b =>
             {
                 b.Navigation("Requests");
@@ -615,6 +842,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.Shelter", b =>
             {
                 b.Navigation("Facilities");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Volunteer", b =>
+            {
+                b.Navigation("Assignments");
+
+                b.Navigation("Availability");
+
+                b.Navigation("Skills");
             });
 #pragma warning restore 612, 618
     }
