@@ -31,6 +31,7 @@ public class AppDbContext : DbContext
     public DbSet<DonationCampaign> DonationCampaigns => Set<DonationCampaign>();
     public DbSet<Donation> Donations => Set<Donation>();
     public DbSet<DonationAllocation> DonationAllocations => Set<DonationAllocation>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -207,6 +208,12 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Donation>()
             .HasIndex(x => new { x.CampaignId, x.Status });
+
+        // Durable outbox.
+        modelBuilder.Entity<OutboxMessage>().Property(x => x.EventType).HasMaxLength(150);
+        modelBuilder.Entity<OutboxMessage>().Property(x => x.Status).HasMaxLength(20);
+        modelBuilder.Entity<OutboxMessage>().Property(x => x.LastError).HasMaxLength(2000);
+        modelBuilder.Entity<OutboxMessage>().HasIndex(x => new { x.Status, x.NextAttemptAt, x.OccurredAt });
 
         // Organisation constraints.
         modelBuilder.Entity<Organisation>()

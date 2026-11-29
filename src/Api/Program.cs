@@ -1,3 +1,4 @@
+using Api.BackgroundJobs;
 
 using System.Text;
 using System.Text.Json.Serialization;
@@ -43,6 +44,7 @@ builder.Services.AddScoped<AllocationService>();
 builder.Services.AddScoped<AdminUserService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddHostedService<OutboxWorker>();
 
 // Crisis event management.
 builder.Services.AddScoped<CrisisEventService>();

@@ -1,38 +1,31 @@
 using Application.DTOs;
 using Application.Interfaces;
-using Domain.Entities;
 
 namespace Application.Services;
 
 public class NotificationService
 {
     private readonly INotificationRepository _repository;
+    private readonly IOutboxPublisher _outbox;
 
-    public NotificationService(INotificationRepository repository)
+    public NotificationService(INotificationRepository repository, IOutboxPublisher outbox)
     {
         _repository = repository;
+        _outbox = outbox;
     }
 
     public async Task CreateAsync(NotificationJob job)
     {
-        var notification = new Notification
-        {
-            UserId = job.UserId,
-            Title = job.Title,
-            Message = job.Message,
-            DeduplicationKey = job.DeduplicationKey,
-            CreatedAt = DateTime.UtcNow
-        };
+        if (job.UserId == Guid.Empty || string.IsNullOrWhiteSpace(job.Title) ||
+            string.IsNullOrWhiteSpace(job.Message) || string.IsNullOrWhiteSpace(job.DeduplicationKey))
+            throw new ArgumentException("Notification details are invalid.");
 
-        await _repository.AddIfNotExistsAsync(notification);
+        await _outbox.PublishAsync("NotificationRequested", job);
     }
 
     public async Task<List<NotificationDto>> GetMineAsync(Guid userId)
     {
         var notifications = await _repository.GetByUserIdAsync(userId);
-
-        return notifications
-            .Select(NotificationDto.From)
-            .ToList();
+        return notifications.Select(NotificationDto.From).ToList();
     }
 }
