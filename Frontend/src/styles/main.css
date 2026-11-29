@@ -1,0 +1,11 @@
+@import "./variables.css";
+@import "./layout.css";
+@import "./components.css";
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; line-height: 1.5; }
+a { color: inherit; }
+button, input { font: inherit; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: var(--space-2); font-size: 1.6rem; }
+p { color: var(--text-muted); }

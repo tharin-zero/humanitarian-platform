@@ -1,0 +1,102 @@
+name: Project verification
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend tests and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend tests
+        run: npm test
+
+      - name: Build frontend
+        run: npm run build
+
+  backend:
+    name: Backend tests and build
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: "Str0ng!Test_Db_2026"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd="/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Str0ng!Test_Db_2026' -Q 'SELECT 1' || exit 1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+          --health-start-period=30s
+
+    env:
+      HUMANITARIAN_TEST_CONNECTION: "Server=localhost,1433;Database=HumanitarianPlatformTests;User Id=sa;Password=Str0ng!Test_Db_2026;TrustServerCertificate=True;Encrypt=True"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore solution
+        run: dotnet restore HumanitarianPlatform.slnx
+
+      - name: Run backend tests
+        run: dotnet test HumanitarianPlatform.slnx --configuration Release --no-restore
+
+      - name: Build backend
+        if: always()
+        run: dotnet build HumanitarianPlatform.slnx --configuration Release --no-restore
+
+      - name: Install EF Core CLI
+        run: |
+          dotnet tool install --global dotnet-ef --version 11.0.0
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Apply database migrations for API smoke tests
+        run: |
+          export ConnectionStrings__DefaultConnection="$HUMANITARIAN_TEST_CONNECTION"
+          dotnet ef database update --project src/Infrastructure --startup-project src/Api --configuration Release
+
+      - name: Start API and run live HTTP smoke tests
+        env:
+          ASPNETCORE_URLS: "http://127.0.0.1:5080"
+          ASPNETCORE_ENVIRONMENT: "Production"
+          ASPNETCORE_CONTENTROOT: "${{ github.workspace }}/src/Api"
+        run: |
+          export ConnectionStrings__DefaultConnection="$HUMANITARIAN_TEST_CONNECTION"
+          dotnet src/Api/bin/Release/net11.0/Api.dll >/tmp/humanitarian-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          bash scripts/ci-api-smoke.sh
