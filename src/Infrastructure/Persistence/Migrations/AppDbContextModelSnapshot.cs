@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128132212_AddDonationManagement";
+    public override string LastMigrationId => "20261128135921_AddRequestEvidenceFiles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -532,6 +532,92 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Organisations");
             });
 
+        modelBuilder.Entity("Domain.Entities.OutboxMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("int");
+
+                b.Property<string>("EventType")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime?>("LockedUntil")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("NextAttemptAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("OccurredAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("ProcessedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Status", "NextAttemptAt", "OccurredAt");
+
+                b.ToTable("OutboxMessages");
+            });
+
+        modelBuilder.Entity("Domain.Entities.RequestEvidenceFile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("AssistanceRequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("OriginalFileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
+
+                b.Property<long>("SizeBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("StoredFileName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTime>("UploadedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("UploadedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AssistanceRequestId", "UploadedAt");
+
+                b.ToTable("RequestEvidenceFiles");
+            });
+
         modelBuilder.Entity("Domain.Entities.Resource", b =>
             {
                 b.Property<Guid>("Id")
@@ -998,6 +1084,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Domain.Entities.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Domain.Entities.RequestEvidenceFile", b =>
+            {
+                b.HasOne("Domain.Entities.AssistanceRequest", null)
+                    .WithMany()
+                    .HasForeignKey("AssistanceRequestId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

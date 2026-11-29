@@ -1,3 +1,4 @@
+using Api.Security;
 using System.Security.Claims;
 using Application.DTOs;
 using Application.Services;
@@ -10,7 +11,7 @@ public class DonationsController:ControllerBase
 {
  private readonly DonationService _service;
  public DonationsController(DonationService service)=>_service=service;
- private bool Actor(out Guid id){id=Guid.Empty;var c=User.FindFirstValue(ClaimTypes.NameIdentifier)??User.FindFirstValue("sub");return Guid.TryParse(c,out id);}
+ private bool Actor(out Guid id) => User.TryGetUserId(out id);
  [HttpPost("donors/me/profile")]
  public async Task<IActionResult> CreateDonor(CreateDonorDto dto){if(!Actor(out var id))return Unauthorized();try{return Ok(await _service.CreateDonorAsync(dto,id));}catch(UnauthorizedAccessException){return Forbid();}catch(ArgumentException e){return BadRequest(new{message=e.Message});}catch(InvalidOperationException e){return Conflict(new{message=e.Message});}}
  [HttpGet("donors")]

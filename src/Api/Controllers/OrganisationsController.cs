@@ -1,3 +1,4 @@
+using Api.Security;
 using System.Security.Claims;
 using Application.DTOs;
 using Application.Services;
@@ -134,9 +135,6 @@ public class OrganisationsController : ControllerBase
 
     private bool TryGetCurrentUserId(out Guid userId)
     {
-        userId = Guid.Empty;
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirstValue("sub");
-        return Guid.TryParse(value, out userId);
+        return User.TryGetUserId(out userId);
     }
 }

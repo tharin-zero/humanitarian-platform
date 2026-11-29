@@ -32,6 +32,7 @@ public class AppDbContext : DbContext
     public DbSet<Donation> Donations => Set<Donation>();
     public DbSet<DonationAllocation> DonationAllocations => Set<DonationAllocation>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<RequestEvidenceFile> RequestEvidenceFiles => Set<RequestEvidenceFile>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -208,6 +209,14 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Donation>()
             .HasIndex(x => new { x.CampaignId, x.Status });
+
+        // Secure evidence upload metadata. File bytes are stored outside wwwroot.
+        modelBuilder.Entity<RequestEvidenceFile>().Property(x => x.OriginalFileName).HasMaxLength(255);
+        modelBuilder.Entity<RequestEvidenceFile>().Property(x => x.StoredFileName).HasMaxLength(100);
+        modelBuilder.Entity<RequestEvidenceFile>().Property(x => x.ContentType).HasMaxLength(100);
+        modelBuilder.Entity<RequestEvidenceFile>().HasOne<AssistanceRequest>().WithMany()
+            .HasForeignKey(x => x.AssistanceRequestId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<RequestEvidenceFile>().HasIndex(x => new { x.AssistanceRequestId, x.UploadedAt });
 
         // Durable outbox.
         modelBuilder.Entity<OutboxMessage>().Property(x => x.EventType).HasMaxLength(150);
