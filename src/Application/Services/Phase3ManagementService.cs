@@ -172,36 +172,48 @@ public sealed class Phase3ManagementService
         return true;
     }
 
-    public async Task<ResourceResponseDto?> AdjustStockAsync(Guid id, ResourceStockOperationDto dto, Guid actor)
-    {
-        await EnsureStaffAsync(actor);
-        var resource = await _repository.GetResourceAsync(id);
-        if (resource is null) return null;
-        await _unitOfWork.ExecuteInTransactionAsync(async () =>
-        {
-            resource.AddStock(dto.Quantity);
-            await _repository.SaveResourceAsync(resource);
-            await _repository.AddMovementAsync(Movement(id, ResourceMovementType.Adjustment, dto.Quantity, dto.Reason, actor, null));
-            await Audit(actor, "ResourceStockAdjusted", id, $"+{dto.Quantity}: {dto.Reason}");
-            return true;
-        });
-        return ToDto(resource);
-    }
+    public Task<ResourceResponseDto?> AdjustStockAsync(
+        Guid id, ResourceStockOperationDto dto, Guid actor)
+        => AddStockAsync(id, dto, actor, ResourceMovementType.Adjustment,
+            "ResourceStockAdjusted");
 
-    public async Task<ResourceResponseDto?> ReplenishAsync(Guid id, ResourceStockOperationDto dto, Guid actor)
+    public Task<ResourceResponseDto?> ReplenishAsync(
+        Guid id, ResourceStockOperationDto dto, Guid actor)
+        => AddStockAsync(id, dto, actor, ResourceMovementType.Replenishment,
+            "ResourceReplenished");
+
+    private async Task<ResourceResponseDto?> AddStockAsync(
+        Guid id,
+        ResourceStockOperationDto dto,
+        Guid actor,
+        ResourceMovementType movementType,
+        string auditAction)
     {
         await EnsureStaffAsync(actor);
+
+        if (dto.Quantity <= 0)
+            throw new ArgumentException("Quantity must be greater than zero.");
+
         var resource = await _repository.GetResourceAsync(id);
         if (resource is null) return null;
+
         await _unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            resource.AddStock(dto.Quantity);
-            await _repository.SaveResourceAsync(resource);
-            await _repository.AddMovementAsync(Movement(id, ResourceMovementType.Replenishment, dto.Quantity, dto.Reason, actor, null));
-            await Audit(actor, "ResourceReplenished", id, $"+{dto.Quantity}: {dto.Reason}");
+            var updated = await _repository.TryAddStockAsync(id, dto.Quantity);
+            if (!updated)
+                throw new InvalidOperationException(
+                    "Stock could not be increased. The resource may no longer exist or the quantity would exceed the supported limit.");
+
+            await _repository.AddMovementAsync(
+                Movement(id, movementType, dto.Quantity, dto.Reason, actor, null));
+
+            await Audit(actor, auditAction, id, $"+{dto.Quantity}: {dto.Reason}");
             return true;
         });
-        return ToDto(resource);
+
+        // ExecuteUpdate bypasses EF's change tracker, so retrieve a fresh value.
+        resource = await _repository.GetResourceAsync(id);
+        return resource is null ? null : ToDto(resource);
     }
 
     public async Task<ResourceResponseDto?> DispatchAsync(Guid id, DispatchResourceDto dto, Guid actor)

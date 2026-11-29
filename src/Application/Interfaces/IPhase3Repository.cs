@@ -14,6 +14,7 @@ public interface IPhase3Repository
     Task AddResourceAsync(Resource resource);
     Task SaveResourceAsync(Resource resource);
     Task DeleteResourceAsync(Resource resource);
+    Task<bool> TryAddStockAsync(Guid resourceId, int quantity);
     Task<bool> TryDispatchAsync(Guid resourceId, int quantity);
     Task AddMovementAsync(ResourceMovement movement);
     Task<List<ResourceMovement>> GetMovementsAsync(Guid resourceId);
