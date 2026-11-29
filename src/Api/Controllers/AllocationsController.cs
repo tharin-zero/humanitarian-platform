@@ -1,3 +1,4 @@
+using Api.Security;
 
 using System.IdentityModel.Tokens.Jwt;
 using Application.DTOs;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Coordinator,Admin")]
+[Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
 [Route("api/requests/{requestId:guid}/allocations")]
 public class AllocationsController : ControllerBase
 {
@@ -21,8 +22,7 @@ public class AllocationsController : ControllerBase
 
     private bool TryGetCurrentUserId(out Guid userId)
     {
-        var claim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        return Guid.TryParse(claim, out userId);
+        return User.TryGetUserId(out userId);
     }
 
     [HttpGet]

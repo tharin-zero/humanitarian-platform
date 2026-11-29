@@ -1,3 +1,4 @@
+using Api.Security;
 using System.IdentityModel.Tokens.Jwt;
 using Application.DTOs;
 using Application.Services;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Policy = SecurityPolicies.AdminOnly)]
 [Route("api/admin/users")]
 public class AdminUsersController : ControllerBase
 {
@@ -21,8 +22,7 @@ public class AdminUsersController : ControllerBase
     [HttpPatch("{id:guid}/role")]
     public async Task<IActionResult> ChangeRole(Guid id, ChangeUserRoleDto dto)
     {
-        var actorClaim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        if (!Guid.TryParse(actorClaim, out var actorId))
+        if (!User.TryGetUserId(out var actorId))
             return Unauthorized();
 
         try

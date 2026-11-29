@@ -1,3 +1,4 @@
+using Api.Security;
 using Application.Integrations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,7 @@ public sealed class ExternalIntegrationsController : ControllerBase
     { _email = email; _sms = sms; _geocoding = geocoding; _weather = weather; }
 
     [HttpPost("email/test")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> SendTestEmail([FromBody] SendEmailRequest request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.To) || string.IsNullOrWhiteSpace(request.Subject) || string.IsNullOrWhiteSpace(request.Body))
@@ -28,7 +29,7 @@ public sealed class ExternalIntegrationsController : ControllerBase
     }
 
     [HttpPost("sms/test")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> SendTestSms([FromBody] SendSmsRequest request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.To) || string.IsNullOrWhiteSpace(request.Body))
@@ -39,7 +40,7 @@ public sealed class ExternalIntegrationsController : ControllerBase
     }
 
     [HttpGet("geocode")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Geocode([FromQuery] string address, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(address)) return BadRequest(new { message = "Address is required." });
@@ -52,7 +53,7 @@ public sealed class ExternalIntegrationsController : ControllerBase
     }
 
     [HttpGet("weather/current")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> CurrentWeather([FromQuery] double latitude, [FromQuery] double longitude, CancellationToken cancellationToken)
     {
         try { return Ok(await _weather.GetCurrentAsync(latitude, longitude, cancellationToken)); }

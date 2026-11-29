@@ -1,3 +1,4 @@
+using Api.Security;
 
 using System.Security.Claims;
 using Application.DTOs;
@@ -137,11 +138,6 @@ public class CrisisEventsController : ControllerBase
 
     private bool TryGetCurrentUserId(out Guid userId)
     {
-        userId = Guid.Empty;
-
-        var userIdValue = User.FindFirstValue(
-            ClaimTypes.NameIdentifier);
-
-        return Guid.TryParse(userIdValue, out userId);
+        return User.TryGetUserId(out userId);
     }
 }

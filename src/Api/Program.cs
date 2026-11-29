@@ -1,4 +1,8 @@
 using Api.BackgroundJobs;
+using Api.Security;
+using Application.Interfaces;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 
 using System.Text;
 using System.Text.Json.Serialization;
@@ -92,9 +96,48 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = "name",
             RoleClaimType = "role"
         };
+
+        // Never trust account status or role claims from an old JWT. Re-check the
+        // database on every authenticated request and refresh the role claim.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal;
+                var subject = principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+                if (!Guid.TryParse(subject, out var userId) || principal is null)
+                {
+                    context.Fail("The access token does not contain a valid user identifier.");
+                    return;
+                }
+
+                var users = context.HttpContext.RequestServices
+                    .GetRequiredService<IUserRepository>();
+                var user = await users.GetByIdAsync(userId);
+
+                if (user is null || !user.IsActive)
+                {
+                    context.Fail("The account is inactive or no longer exists.");
+                    return;
+                }
+
+                if (principal.Identity is not ClaimsIdentity identity)
+                {
+                    context.Fail("The access token identity is invalid.");
+                    return;
+                }
+
+                foreach (var roleClaim in identity.FindAll("role").ToList())
+                    identity.RemoveClaim(roleClaim);
+                foreach (var roleClaim in identity.FindAll(ClaimTypes.Role).ToList())
+                    identity.RemoveClaim(roleClaim);
+
+                identity.AddClaim(new Claim("role", user.Role.ToString()));
+            }
+        };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(SecurityPolicies.Configure);
 
 builder.Services.AddRateLimiter(options =>
 {

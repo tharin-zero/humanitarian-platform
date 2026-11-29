@@ -1,3 +1,4 @@
+using Api.Security;
 using System.Security.Claims;
 using Application.DTOs;
 using Application.Services;
@@ -56,7 +57,7 @@ public class OrganisationsController : ControllerBase
     }
 
     [HttpGet("admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> GetAllForAdmin()
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -111,7 +112,7 @@ public class OrganisationsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> SetStatus(Guid id, SetOrganisationStatusDto dto)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -134,9 +135,6 @@ public class OrganisationsController : ControllerBase
 
     private bool TryGetCurrentUserId(out Guid userId)
     {
-        userId = Guid.Empty;
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirstValue("sub");
-        return Guid.TryParse(value, out userId);
+        return User.TryGetUserId(out userId);
     }
 }

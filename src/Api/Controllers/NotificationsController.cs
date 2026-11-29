@@ -1,3 +1,4 @@
+using Api.Security;
 using System.IdentityModel.Tokens.Jwt;
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -20,9 +21,7 @@ public class NotificationsController : ControllerBase
     [HttpGet("mine")]
     public async Task<IActionResult> GetMine()
     {
-        var userIdClaim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-
-        if (!Guid.TryParse(userIdClaim, out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         var notifications = await _service.GetMineAsync(userId);
