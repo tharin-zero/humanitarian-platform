@@ -17,10 +17,40 @@ public sealed class Phase3Repository : IPhase3Repository
             .OrderBy(s => s.Name).ToListAsync();
 
     public Task<Shelter?> GetShelterAsync(Guid id) =>
-        _db.Shelters.Include(s => s.Facilities).FirstOrDefaultAsync(s => s.Id == id);
+        _db.Shelters.AsNoTracking().Include(s => s.Facilities).FirstOrDefaultAsync(s => s.Id == id);
 
     public async Task AddShelterAsync(Shelter shelter) { _db.Shelters.Add(shelter); await _db.SaveChangesAsync(); }
     public async Task SaveShelterAsync(Shelter shelter) { _db.Shelters.Update(shelter); await _db.SaveChangesAsync(); }
+
+    public async Task<bool> TryUpdateShelterAsync(Shelter shelter)
+    {
+        // Atomically enforce that the new capacity still covers current occupancy.
+        var affected = await _db.Shelters
+            .Where(s => s.Id == shelter.Id && s.CurrentOccupancy <= shelter.Capacity)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(s => s.Name, shelter.Name)
+                .SetProperty(s => s.Address, shelter.Address)
+                .SetProperty(s => s.Latitude, shelter.Latitude)
+                .SetProperty(s => s.Longitude, shelter.Longitude)
+                .SetProperty(s => s.Capacity, shelter.Capacity)
+                .SetProperty(s => s.Availability, shelter.Availability)
+                .SetProperty(s => s.WheelchairAccessible, shelter.WheelchairAccessible));
+
+        if (affected != 1)
+            return false;
+
+        var existingFacilities = await _db.ShelterFacilities
+            .Where(f => f.ShelterId == shelter.Id)
+            .ToListAsync();
+        _db.ShelterFacilities.RemoveRange(existingFacilities);
+        _db.ShelterFacilities.AddRange(shelter.Facilities.Select(f => new ShelterFacility
+        {
+            ShelterId = shelter.Id,
+            Name = f.Name
+        }));
+        await _db.SaveChangesAsync();
+        return true;
+    }
     public async Task DeleteShelterAsync(Shelter shelter)
     {
         _db.ShelterFacilities.RemoveRange(shelter.Facilities);
