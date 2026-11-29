@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Application.DTOs;
 using Application.Interfaces;
+using Application.Integrations;
 using Domain.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -72,6 +73,26 @@ public sealed class OutboxWorker : BackgroundService
                 DeduplicationKey = job.DeduplicationKey,
                 CreatedAt = DateTime.UtcNow
             });
+
+            var recipient = await db.Users.AsNoTracking()
+                .Where(x => x.Id == job.UserId && x.IsActive)
+                .Select(x => new { x.Email, x.PhoneNumber, x.EmailNotificationsEnabled, x.SmsNotificationsEnabled })
+                .SingleOrDefaultAsync(token);
+            if (recipient is null)
+                throw new InvalidOperationException("Notification recipient does not exist or is inactive.");
+
+            if (recipient.EmailNotificationsEnabled)
+            {
+                var emailSender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
+                await emailSender.SendAsync(new EmailMessage(recipient.Email, job.Title, job.Message), token);
+            }
+
+            if (recipient.SmsNotificationsEnabled && !string.IsNullOrWhiteSpace(recipient.PhoneNumber))
+            {
+                var smsSender = scope.ServiceProvider.GetRequiredService<ISmsSender>();
+                var smsBody = string.IsNullOrWhiteSpace(job.Title) ? job.Message : $"{job.Title}: {job.Message}";
+                await smsSender.SendAsync(new SmsMessage(recipient.PhoneNumber, smsBody), token);
+            }
 
             item.Status = "Processed";
             item.ProcessedAt = DateTime.UtcNow;

@@ -1,0 +1,26 @@
+RECOVERY NOTES
+==============
+
+This archive reconstructs migration files missing from Current(10).zip. It removes the temporary DiagnoseModelMismatch migration, restores the phone-number and notification-preference migrations, and adds the missing EF Designer metadata for EnforceAllocationIntegrity so EF can discover it.
+
+IMPORTANT: Do NOT run database update immediately. First build and inspect migration discovery.
+
+From the extracted project root, run:
+  dotnet build
+  dotnet ef migrations list --project src/Infrastructure --startup-project src/Api
+  dotnet ef migrations has-pending-model-changes --project src/Infrastructure --startup-project src/Api
+
+Expected migration order at the end:
+  20261129160000_EnforceAllocationIntegrity
+  20261129170000_AddUserPhoneNumberForNotifications
+  20261129171000_AddNotificationPreferences
+
+The final command should report no pending model changes. If it does not, stop and share the output.
+
+Then run tests ONLY against HumanitarianPlatform_Test:
+  $env:HUMANITARIAN_TEST_CONNECTION="Server=localhost\SQLEXPRESS;Database=HumanitarianPlatform_Test;Trusted_Connection=True;TrustServerCertificate=True"
+  dotnet test
+
+Do not point tests at HumanitarianPlatform. Do not apply migrations to the main database until migration discovery and tests are verified.
+
+The reconstructed migration operations are based on the User entity, AppDbContext, snapshot, and migration code present in Current(10). Review them before production use.

@@ -50,6 +50,10 @@ public class AppDbContext : DbContext
             .HasMaxLength(256);
 
         modelBuilder.Entity<User>()
+            .Property(u => u.PhoneNumber)
+            .HasMaxLength(30);
+
+        modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
             .IsUnique();
 
@@ -68,6 +72,8 @@ public class AppDbContext : DbContext
             PasswordHash = "$2b$12$V3692I936tFM/cX1p9miBOmwiQm8Jp9lmirzRC11odtdFP3idAkfq",
             Role = UserRole.Citizen,
             IsActive = true,
+            EmailNotificationsEnabled = true,
+            SmsNotificationsEnabled = false,
             CreatedAt = new DateTime(2026, 11, 26, 0, 0, 0, DateTimeKind.Utc)
         });
 
@@ -84,47 +90,84 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<ShelterFacility>()
             .Property(f => f.Name).HasMaxLength(80);
+
         modelBuilder.Entity<ShelterFacility>()
             .HasOne<Shelter>().WithMany(s => s.Facilities)
             .HasForeignKey(f => f.ShelterId).OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<Shelter>()
             .Property(s => s.Name).HasMaxLength(150);
+
         modelBuilder.Entity<Shelter>()
             .Property(s => s.Address).HasMaxLength(500);
+
         modelBuilder.Entity<Resource>()
             .Property(r => r.Name).HasMaxLength(150);
+
         modelBuilder.Entity<Resource>()
             .Property(r => r.StorageLocation).HasMaxLength(500);
+
         modelBuilder.Entity<ResourceMovement>()
             .Property(m => m.Reason).HasMaxLength(300);
+
         modelBuilder.Entity<ResourceMovement>()
             .HasOne<Resource>().WithMany().HasForeignKey(m => m.ResourceId)
             .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<ResourceMovement>()
             .HasIndex(m => new { m.ResourceId, m.OccurredAt });
 
         // Volunteer management relationships and constraints.
         modelBuilder.Entity<Volunteer>().HasIndex(v => v.UserId).IsUnique();
-        modelBuilder.Entity<Volunteer>().HasOne(v => v.User).WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<Volunteer>().HasOne(v => v.Organisation).WithMany().HasForeignKey(v => v.OrganisationId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<VolunteerSkill>().Property(s => s.Name).HasMaxLength(80);
-        modelBuilder.Entity<VolunteerSkill>().HasOne<Volunteer>().WithMany(v => v.Skills).HasForeignKey(s => s.VolunteerId).OnDelete(DeleteBehavior.Cascade);
-        modelBuilder.Entity<VolunteerAvailability>().HasOne<Volunteer>().WithMany(v => v.Availability).HasForeignKey(a => a.VolunteerId).OnDelete(DeleteBehavior.Cascade);
-        modelBuilder.Entity<VolunteerAssignment>().Property(a => a.Title).HasMaxLength(150);
-        modelBuilder.Entity<VolunteerAssignment>().Property(a => a.OperationalArea).HasMaxLength(150);
-        modelBuilder.Entity<VolunteerAssignment>().HasOne(a => a.Volunteer).WithMany(v => v.Assignments).HasForeignKey(a => a.VolunteerId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<VolunteerAssignment>().HasOne(a => a.CrisisEvent).WithMany().HasForeignKey(a => a.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<VolunteerAssignment>().HasIndex(a => new { a.VolunteerId, a.StartsAt, a.EndsAt });
+
+        modelBuilder.Entity<Volunteer>()
+            .HasOne(v => v.User).WithMany()
+            .HasForeignKey(v => v.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Volunteer>()
+            .HasOne(v => v.Organisation).WithMany()
+            .HasForeignKey(v => v.OrganisationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<VolunteerSkill>()
+            .Property(s => s.Name).HasMaxLength(80);
+
+        modelBuilder.Entity<VolunteerSkill>()
+            .HasOne<Volunteer>().WithMany(v => v.Skills)
+            .HasForeignKey(s => s.VolunteerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<VolunteerAvailability>()
+            .HasOne<Volunteer>().WithMany(v => v.Availability)
+            .HasForeignKey(a => a.VolunteerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<VolunteerAssignment>()
+            .Property(a => a.Title).HasMaxLength(150);
+
+        modelBuilder.Entity<VolunteerAssignment>()
+            .Property(a => a.OperationalArea).HasMaxLength(150);
+
+        modelBuilder.Entity<VolunteerAssignment>()
+            .HasOne(a => a.Volunteer).WithMany(v => v.Assignments)
+            .HasForeignKey(a => a.VolunteerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<VolunteerAssignment>()
+            .HasOne(a => a.CrisisEvent).WithMany()
+            .HasForeignKey(a => a.CrisisEventId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<VolunteerAssignment>()
+            .HasIndex(a => new { a.VolunteerId, a.StartsAt, a.EndsAt });
 
         // Donation management relationships and indexes.
-        // Donation management relationships and indexes.
         modelBuilder.Entity<Donor>()
-            .Property(x => x.Name)
-            .HasMaxLength(150);
+            .Property(x => x.Name).HasMaxLength(150);
 
         modelBuilder.Entity<Donor>()
-            .Property(x => x.Email)
-            .HasMaxLength(256);
+            .Property(x => x.Email).HasMaxLength(256);
 
         modelBuilder.Entity<Donor>()
             .HasIndex(x => x.UserId)
@@ -132,75 +175,60 @@ public class AppDbContext : DbContext
             .HasFilter("[UserId] IS NOT NULL");
 
         modelBuilder.Entity<DonationCampaign>()
-            .Property(x => x.Name)
-            .HasMaxLength(150);
+            .Property(x => x.Name).HasMaxLength(150);
 
         modelBuilder.Entity<DonationCampaign>()
-            .Property(x => x.Currency)
-            .HasMaxLength(3);
+            .Property(x => x.Currency).HasMaxLength(3);
 
         modelBuilder.Entity<DonationCampaign>()
-            .Property(x => x.MonetaryTarget)
-            .HasPrecision(18, 2);
+            .Property(x => x.MonetaryTarget).HasPrecision(18, 2);
 
         modelBuilder.Entity<Donation>()
-            .Property(x => x.Currency)
-            .HasMaxLength(3);
+            .Property(x => x.Currency).HasMaxLength(3);
 
         modelBuilder.Entity<Donation>()
-            .Property(x => x.MaterialName)
-            .HasMaxLength(150);
+            .Property(x => x.MaterialName).HasMaxLength(150);
 
         modelBuilder.Entity<Donation>()
-            .Property(x => x.Amount)
-            .HasPrecision(18, 2);
+            .Property(x => x.Amount).HasPrecision(18, 2);
 
         modelBuilder.Entity<Donation>()
-            .Property(x => x.Quantity)
-            .HasPrecision(18, 3);
+            .Property(x => x.Quantity).HasPrecision(18, 3);
 
         // Explicitly connect the existing navigation properties.
         modelBuilder.Entity<Donation>()
-            .HasOne(x => x.Donor)
-            .WithMany()
+            .HasOne(x => x.Donor).WithMany()
             .HasForeignKey(x => x.DonorId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Donation>()
-            .HasOne<DonationCampaign>()
-            .WithMany()
+            .HasOne<DonationCampaign>().WithMany()
             .HasForeignKey(x => x.CampaignId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Donation>()
-            .HasOne<CrisisEvent>()
-            .WithMany()
+            .HasOne<CrisisEvent>().WithMany()
             .HasForeignKey(x => x.CrisisEventId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<DonationAllocation>()
-            .Property(x => x.Amount)
-            .HasPrecision(18, 2);
+            .Property(x => x.Amount).HasPrecision(18, 2);
 
         modelBuilder.Entity<DonationAllocation>()
-            .Property(x => x.Quantity)
-            .HasPrecision(18, 3);
+            .Property(x => x.Quantity).HasPrecision(18, 3);
 
         modelBuilder.Entity<DonationAllocation>()
-            .HasOne(x => x.Donation)
-            .WithMany(x => x.Allocations)
+            .HasOne(x => x.Donation).WithMany(x => x.Allocations)
             .HasForeignKey(x => x.DonationId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<DonationAllocation>()
-            .HasOne<CrisisEvent>()
-            .WithMany()
+            .HasOne<CrisisEvent>().WithMany()
             .HasForeignKey(x => x.CrisisEventId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<DonationAllocation>()
-            .HasOne<Shelter>()
-            .WithMany()
+            .HasOne<Shelter>().WithMany()
             .HasForeignKey(x => x.ShelterId)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -211,27 +239,42 @@ public class AppDbContext : DbContext
             .HasIndex(x => new { x.CampaignId, x.Status });
 
         // Secure evidence upload metadata. File bytes are stored outside wwwroot.
-        modelBuilder.Entity<RequestEvidenceFile>().Property(x => x.OriginalFileName).HasMaxLength(255);
-        modelBuilder.Entity<RequestEvidenceFile>().Property(x => x.StoredFileName).HasMaxLength(100);
-        modelBuilder.Entity<RequestEvidenceFile>().Property(x => x.ContentType).HasMaxLength(100);
-        modelBuilder.Entity<RequestEvidenceFile>().HasOne<AssistanceRequest>().WithMany()
-            .HasForeignKey(x => x.AssistanceRequestId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<RequestEvidenceFile>().HasIndex(x => new { x.AssistanceRequestId, x.UploadedAt });
+        modelBuilder.Entity<RequestEvidenceFile>()
+            .Property(x => x.OriginalFileName).HasMaxLength(255);
+
+        modelBuilder.Entity<RequestEvidenceFile>()
+            .Property(x => x.StoredFileName).HasMaxLength(100);
+
+        modelBuilder.Entity<RequestEvidenceFile>()
+            .Property(x => x.ContentType).HasMaxLength(100);
+
+        modelBuilder.Entity<RequestEvidenceFile>()
+            .HasOne<AssistanceRequest>().WithMany()
+            .HasForeignKey(x => x.AssistanceRequestId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<RequestEvidenceFile>()
+            .HasIndex(x => new { x.AssistanceRequestId, x.UploadedAt });
 
         // Durable outbox.
-        modelBuilder.Entity<OutboxMessage>().Property(x => x.EventType).HasMaxLength(150);
-        modelBuilder.Entity<OutboxMessage>().Property(x => x.Status).HasMaxLength(20);
-        modelBuilder.Entity<OutboxMessage>().Property(x => x.LastError).HasMaxLength(2000);
-        modelBuilder.Entity<OutboxMessage>().HasIndex(x => new { x.Status, x.NextAttemptAt, x.OccurredAt });
+        modelBuilder.Entity<OutboxMessage>()
+            .Property(x => x.EventType).HasMaxLength(150);
+
+        modelBuilder.Entity<OutboxMessage>()
+            .Property(x => x.Status).HasMaxLength(20);
+
+        modelBuilder.Entity<OutboxMessage>()
+            .Property(x => x.LastError).HasMaxLength(2000);
+
+        modelBuilder.Entity<OutboxMessage>()
+            .HasIndex(x => new { x.Status, x.NextAttemptAt, x.OccurredAt });
 
         // Organisation constraints.
         modelBuilder.Entity<Organisation>()
-            .Property(o => o.Name)
-            .HasMaxLength(150);
+            .Property(o => o.Name).HasMaxLength(150);
 
         modelBuilder.Entity<Organisation>()
-            .Property(o => o.RegistrationNumber)
-            .HasMaxLength(100);
+            .Property(o => o.RegistrationNumber).HasMaxLength(100);
 
         modelBuilder.Entity<Organisation>()
             .HasIndex(o => o.RegistrationNumber)
@@ -240,24 +283,20 @@ public class AppDbContext : DbContext
 
         // Notification constraints.
         modelBuilder.Entity<Notification>()
-            .Property(n => n.Title)
-            .HasMaxLength(150);
+            .Property(n => n.Title).HasMaxLength(150);
 
         modelBuilder.Entity<Notification>()
-            .Property(n => n.Message)
-            .HasMaxLength(1000);
+            .Property(n => n.Message).HasMaxLength(1000);
 
         modelBuilder.Entity<Notification>()
-            .Property(n => n.DeduplicationKey)
-            .HasMaxLength(200);
+            .Property(n => n.DeduplicationKey).HasMaxLength(200);
 
         modelBuilder.Entity<Notification>()
             .HasIndex(n => new { n.UserId, n.DeduplicationKey })
             .IsUnique();
 
         modelBuilder.Entity<Notification>()
-            .HasOne<User>()
-            .WithMany()
+            .HasOne<User>().WithMany()
             .HasForeignKey(n => n.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -268,13 +307,13 @@ public class AppDbContext : DbContext
                 table.HasCheckConstraint(
                     "CK_Allocations_ExactlyOneTarget",
                     "([ShelterId] IS NOT NULL AND [ResourceId] IS NULL) OR ([ShelterId] IS NULL AND [ResourceId] IS NOT NULL)");
+
                 table.HasCheckConstraint(
                     "CK_Allocations_PositiveQuantity",
                     "[Quantity] > 0");
             });
 
         // A request can have only one shelter allocation.
-        // Explicit model index name keeps it separate from the resource index.
         modelBuilder.Entity<Allocation>()
             .HasIndex(
                 a => a.AssistanceRequestId,
