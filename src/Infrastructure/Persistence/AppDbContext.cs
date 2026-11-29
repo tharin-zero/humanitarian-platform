@@ -115,22 +115,98 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<VolunteerAssignment>().HasIndex(a => new { a.VolunteerId, a.StartsAt, a.EndsAt });
 
         // Donation management relationships and indexes.
-        modelBuilder.Entity<Donor>().Property(x => x.Name).HasMaxLength(150);
-        modelBuilder.Entity<Donor>().Property(x => x.Email).HasMaxLength(256);
-        modelBuilder.Entity<Donor>().HasIndex(x => x.UserId).IsUnique().HasFilter("[UserId] IS NOT NULL");
-        modelBuilder.Entity<DonationCampaign>().Property(x => x.Name).HasMaxLength(150);
-        modelBuilder.Entity<DonationCampaign>().Property(x => x.Currency).HasMaxLength(3);
-        modelBuilder.Entity<Donation>().Property(x => x.Currency).HasMaxLength(3);
-        modelBuilder.Entity<Donation>().Property(x => x.MaterialName).HasMaxLength(150);
-        modelBuilder.Entity<Donation>().HasOne<Donor>().WithMany().HasForeignKey(x => x.DonorId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<DonationCampaign>().HasOne<CrisisEvent>().WithMany().HasForeignKey(x => x.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<Donation>().HasOne<DonationCampaign>().WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<Donation>().HasOne<CrisisEvent>().WithMany().HasForeignKey(x => x.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<DonationAllocation>().HasOne<CrisisEvent>().WithMany().HasForeignKey(x => x.CrisisEventId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<DonationAllocation>().HasOne<Shelter>().WithMany().HasForeignKey(x => x.ShelterId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<DonationAllocation>().HasOne<Donation>().WithMany().HasForeignKey(x => x.DonationId).OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<Donation>().HasIndex(x => new { x.DonorId, x.CreatedAt });
-        modelBuilder.Entity<Donation>().HasIndex(x => new { x.CampaignId, x.Status });
+        // Donation management relationships and indexes.
+        modelBuilder.Entity<Donor>()
+            .Property(x => x.Name)
+            .HasMaxLength(150);
+
+        modelBuilder.Entity<Donor>()
+            .Property(x => x.Email)
+            .HasMaxLength(256);
+
+        modelBuilder.Entity<Donor>()
+            .HasIndex(x => x.UserId)
+            .IsUnique()
+            .HasFilter("[UserId] IS NOT NULL");
+
+        modelBuilder.Entity<DonationCampaign>()
+            .Property(x => x.Name)
+            .HasMaxLength(150);
+
+        modelBuilder.Entity<DonationCampaign>()
+            .Property(x => x.Currency)
+            .HasMaxLength(3);
+
+        modelBuilder.Entity<DonationCampaign>()
+            .Property(x => x.MonetaryTarget)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Donation>()
+            .Property(x => x.Currency)
+            .HasMaxLength(3);
+
+        modelBuilder.Entity<Donation>()
+            .Property(x => x.MaterialName)
+            .HasMaxLength(150);
+
+        modelBuilder.Entity<Donation>()
+            .Property(x => x.Amount)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Donation>()
+            .Property(x => x.Quantity)
+            .HasPrecision(18, 3);
+
+        // Explicitly connect the existing navigation properties.
+        modelBuilder.Entity<Donation>()
+            .HasOne(x => x.Donor)
+            .WithMany()
+            .HasForeignKey(x => x.DonorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Donation>()
+            .HasOne<DonationCampaign>()
+            .WithMany()
+            .HasForeignKey(x => x.CampaignId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Donation>()
+            .HasOne<CrisisEvent>()
+            .WithMany()
+            .HasForeignKey(x => x.CrisisEventId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DonationAllocation>()
+            .Property(x => x.Amount)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<DonationAllocation>()
+            .Property(x => x.Quantity)
+            .HasPrecision(18, 3);
+
+        modelBuilder.Entity<DonationAllocation>()
+            .HasOne(x => x.Donation)
+            .WithMany(x => x.Allocations)
+            .HasForeignKey(x => x.DonationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DonationAllocation>()
+            .HasOne<CrisisEvent>()
+            .WithMany()
+            .HasForeignKey(x => x.CrisisEventId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DonationAllocation>()
+            .HasOne<Shelter>()
+            .WithMany()
+            .HasForeignKey(x => x.ShelterId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Donation>()
+            .HasIndex(x => new { x.DonorId, x.CreatedAt });
+
+        modelBuilder.Entity<Donation>()
+            .HasIndex(x => new { x.CampaignId, x.Status });
 
         // Organisation constraints.
         modelBuilder.Entity<Organisation>()

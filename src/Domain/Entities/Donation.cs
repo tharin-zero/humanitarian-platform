@@ -1,5 +1,8 @@
+
 using Domain.Enums;
+
 namespace Domain.Entities;
+
 public class Donation
 {
     public Guid Id { get; set; }
@@ -18,5 +21,8 @@ public class Donation
     public string? Notes { get; set; }
     public Guid RecordedByUserId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime? ReceivedAt { get; set; }\n    public Donor? Donor { get; set; }\n    public ICollection<DonationAllocation> Allocations { get; set; } = new List<DonationAllocation>();
+    public DateTime? ReceivedAt { get; set; }
+
+    public Donor? Donor { get; set; }
+    public ICollection<DonationAllocation> Allocations { get; set; } = new List<DonationAllocation>();
 }

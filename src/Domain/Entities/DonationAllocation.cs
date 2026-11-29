@@ -1,4 +1,5 @@
 namespace Domain.Entities;
+
 public class DonationAllocation
 {
     public Guid Id { get; set; }
@@ -10,4 +11,6 @@ public class DonationAllocation
     public string? Notes { get; set; }
     public Guid AllocatedByUserId { get; set; }
     public DateTime AllocatedAt { get; set; } = DateTime.UtcNow;
+
+    public Donation? Donation { get; set; }
 }
