@@ -1,3 +1,4 @@
+using Api.Security;
 using System.IdentityModel.Tokens.Jwt;
 using Infrastructure.AI;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,7 @@ public class DecisionSupportController : ControllerBase
 {
     private readonly Phase6DecisionSupportService _service;
     public DecisionSupportController(Phase6DecisionSupportService service) => _service = service;
-    private bool TryActor(out Guid id) => Guid.TryParse(User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out id);
+    private bool TryActor(out Guid id) => User.TryGetUserId(out id);
 
     [HttpGet("requests/{requestId:guid}/duplicates")]
     public async Task<IActionResult> Duplicates(Guid requestId)

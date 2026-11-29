@@ -1,3 +1,4 @@
+using Api.Security;
 
 using System.IdentityModel.Tokens.Jwt;
 using Application.DTOs;
@@ -21,8 +22,7 @@ public class RequestsController : ControllerBase
 
     private bool TryGetCurrentUserId(out Guid userId)
     {
-        var claim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        return Guid.TryParse(claim, out userId);
+        return User.TryGetUserId(out userId);
     }
 
     [HttpPost]

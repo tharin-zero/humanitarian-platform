@@ -59,7 +59,9 @@ public class NotificationTransactionTests
                 new FailingNotificationRepository();
 
             var notificationService =
-                new NotificationService(failingNotificationRepository);
+                new NotificationService(
+                    failingNotificationRepository,
+                    new FailingOutboxPublisher());
 
             var unitOfWork = new UnitOfWork(context);
 
@@ -83,7 +85,9 @@ public class NotificationTransactionTests
                     .AsNoTracking()
                     .SingleAsync(r => r.Id == requestId);
 
-            Assert.Equal(RequestStatus.Submitted, persistedRequest.Status);
+            Assert.Equal(
+                RequestStatus.Submitted,
+                persistedRequest.Status);
         }
     }
 
@@ -144,6 +148,18 @@ public class NotificationTransactionTests
         public Task<List<Notification>> GetByUserIdAsync(Guid userId)
         {
             return Task.FromResult(new List<Notification>());
+        }
+    }
+
+    private sealed class FailingOutboxPublisher : IOutboxPublisher
+    {
+        public Task PublishAsync<T>(
+            string eventType,
+            T payload,
+            CancellationToken cancellationToken = default)
+        {
+            throw new InvalidOperationException(
+                "Simulated outbox publishing failure.");
         }
     }
 }

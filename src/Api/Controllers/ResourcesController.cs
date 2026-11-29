@@ -1,3 +1,4 @@
+using Api.Security;
 using System.IdentityModel.Tokens.Jwt;
 using Application.DTOs;
 using Application.Services;
@@ -14,7 +15,7 @@ public sealed class ResourcesController : ControllerBase
 {
     private readonly Phase3ManagementService _service;
     public ResourcesController(Phase3ManagementService service) => _service = service;
-    private bool Actor(out Guid id) => Guid.TryParse(User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out id);
+    private bool Actor(out Guid id) => User.TryGetUserId(out id);
 
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] ResourceCategory? category, [FromQuery] bool lowStockOnly = false)

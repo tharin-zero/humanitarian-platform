@@ -1,3 +1,4 @@
+using Api.Security;
 using System.Security.Claims;
 using Application.DTOs;
 using Application.Services;
@@ -23,5 +24,5 @@ public class VolunteersController:ControllerBase
  [HttpPost("assignments/{id:guid}/start")] public async Task<IActionResult> Start(Guid id){if(!Actor(out var actor))return Unauthorized();try{var x=await _service.StartAsync(id,actor);return x==null?NotFound():Ok(x);}catch(UnauthorizedAccessException){return Forbid();}catch(InvalidOperationException e){return Conflict(new{message=e.Message});}}
  [HttpPost("assignments/{id:guid}/complete")] public async Task<IActionResult> Complete(Guid id,CompleteVolunteerAssignmentDto dto){if(!Actor(out var actor))return Unauthorized();try{var x=await _service.CompleteAsync(id,dto,actor);return x==null?NotFound():Ok(x);}catch(UnauthorizedAccessException){return Forbid();}catch(InvalidOperationException e){return Conflict(new{message=e.Message});}}
  [HttpPost("assignments/{id:guid}/verify"),Authorize(Roles="Admin,Coordinator")] public async Task<IActionResult> Verify(Guid id){if(!Actor(out var actor))return Unauthorized();try{var x=await _service.VerifyAsync(id,actor);return x==null?NotFound():Ok(x);}catch(UnauthorizedAccessException){return Forbid();}catch(InvalidOperationException e){return Conflict(new{message=e.Message});}}
- private bool Actor(out Guid id){id=Guid.Empty;var claim=User.FindFirstValue(ClaimTypes.NameIdentifier)??User.FindFirstValue("sub");return Guid.TryParse(claim,out id);}
+ private bool Actor(out Guid id) => User.TryGetUserId(out id);
 }
