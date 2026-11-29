@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -11,22 +10,13 @@ public partial class _20261129110735_DiagnoseModelMismatch : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.UpdateData(
-            table: "Users",
-            keyColumn: "Id",
-            keyValue: new Guid("11111111-1111-1111-1111-111111111111"),
-            column: "EmailNotificationsEnabled",
-            value: true);
+        // Intentionally empty. This diagnostic migration must remain safe to
+        // apply before the notification-preference columns are introduced.
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.UpdateData(
-            table: "Users",
-            keyColumn: "Id",
-            keyValue: new Guid("11111111-1111-1111-1111-111111111111"),
-            column: "EmailNotificationsEnabled",
-            value: false);
+        // Intentionally empty; no schema or data was changed by this migration.
     }
 }

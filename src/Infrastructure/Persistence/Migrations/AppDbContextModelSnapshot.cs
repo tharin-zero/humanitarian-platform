@@ -16,8 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-
-main
+    public override string LastMigrationId => "20261129110735_DiagnoseModelMismatch";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -547,6 +546,16 @@ main
                 b.Property<int>("Attempts")
                     .HasColumnType("int");
 
+                b.Property<string>("DeduplicationKey")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTime?>("EmailSentAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("SmsSentAt")
+                    .HasColumnType("datetime2");
+
                 b.Property<string>("EventType")
                     .IsRequired()
                     .HasMaxLength(150)
@@ -578,6 +587,10 @@ main
                     .HasColumnType("nvarchar(20)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("EventType", "DeduplicationKey")
+                    .IsUnique()
+                    .HasFilter("[DeduplicationKey] IS NOT NULL");
 
                 b.HasIndex("Status", "NextAttemptAt", "OccurredAt");
 

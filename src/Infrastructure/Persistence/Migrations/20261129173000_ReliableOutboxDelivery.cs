@@ -1,12 +1,9 @@
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Infrastructure.Persistence;
 
 #nullable disable
 
 namespace Infrastructure.Persistence.Migrations;
 
-[DbContext(typeof(AppDbContext))]
 [Migration("20261129173000_ReliableOutboxDelivery")]
 public partial class ReliableOutboxDelivery : Migration
 {
