@@ -261,6 +261,18 @@ public class AppDbContext : DbContext
             .HasForeignKey(n => n.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Allocation rows must always represent exactly one positive-quantity target.
+        modelBuilder.Entity<Allocation>()
+            .ToTable("Allocations", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Allocations_ExactlyOneTarget",
+                    "([ShelterId] IS NOT NULL AND [ResourceId] IS NULL) OR ([ShelterId] IS NULL AND [ResourceId] IS NOT NULL)");
+                table.HasCheckConstraint(
+                    "CK_Allocations_PositiveQuantity",
+                    "[Quantity] > 0");
+            });
+
         // A request can have only one shelter allocation.
         // Explicit model index name keeps it separate from the resource index.
         modelBuilder.Entity<Allocation>()
