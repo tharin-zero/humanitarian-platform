@@ -161,6 +161,16 @@ public class AllocationService
                 AllocatedAt = DateTime.UtcNow
             };
 
+            await _resources.AddMovementAsync(new ResourceMovement
+            {
+                ResourceId = resource.Id,
+                Type = ResourceMovementType.Allocation,
+                Quantity = request.PeopleAffected,
+                Reason = $"Allocated to assistance request {request.Id}.",
+                PerformedByUserId = actorId,
+                AssistanceRequestId = request.Id
+            });
+
             await _allocations.AddAsync(allocation);
 
             await _audit.AddAsync(new AuditEvent

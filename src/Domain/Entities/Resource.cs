@@ -24,7 +24,7 @@ public class Resource
         if (quantity <= 0)
             throw new ArgumentException("Quantity must be positive.");
 
-        QuantityAvailable += quantity;
+        QuantityAvailable = checked(QuantityAvailable + quantity);
     }
 
     public void Allocate(int quantity)

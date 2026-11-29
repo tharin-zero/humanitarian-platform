@@ -20,13 +20,13 @@ public class Shelter
 
     public bool CanAccommodate(int people)
     {
-        return IsOpen && people > 0 && people <= AvailableSpaces;
+        return IsOpen && Availability == ShelterAvailability.Available && people > 0 && people <= AvailableSpaces;
     }
 
     public void Admit(int people)
     {
-        if(!CanAccommodate(people))
-            throw new InvalidOperationException("Shelter cannot accomodate this many people");
+        if (!CanAccommodate(people))
+            throw new InvalidOperationException("Shelter cannot accommodate this many people");
 
         CurrentOccupancy += people;    
     }

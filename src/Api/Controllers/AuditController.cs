@@ -1,3 +1,4 @@
+using Api.Security;
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -5,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Coordinator,Admin")]
+[Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
 [Route("api/audit")]
 public class AuditController : ControllerBase
 {

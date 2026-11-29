@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Coordinator,Admin")]
+[Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
 [Route("api/requests/{requestId:guid}/ai-review")]
 public class AiReviewController : ControllerBase
 {

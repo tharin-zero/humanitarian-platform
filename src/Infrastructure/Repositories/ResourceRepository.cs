@@ -40,6 +40,12 @@ public class ResourceRepository : IResourceRepository
             .ToListAsync();
     }
 
+    public async Task AddMovementAsync(ResourceMovement movement)
+    {
+        _context.ResourceMovements.Add(movement);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task UpdateAsync(Resource resource)
     {
         _context.Resources.Update(resource);

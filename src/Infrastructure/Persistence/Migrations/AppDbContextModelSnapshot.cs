@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128135921_AddRequestEvidenceFiles";
+    public override string LastMigrationId => "20261129110735_DiagnoseModelMismatch";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -111,7 +111,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique()
                     .HasFilter("[ShelterId] IS NOT NULL");
 
-                b.ToTable("Allocations");
+                b.ToTable("Allocations", t =>
+                    {
+                        t.HasCheckConstraint("CK_Allocations_ExactlyOneTarget", "([ShelterId] IS NOT NULL AND [ResourceId] IS NULL) OR ([ShelterId] IS NULL AND [ResourceId] IS NOT NULL)");
+
+                        t.HasCheckConstraint("CK_Allocations_PositiveQuantity", "[Quantity] > 0");
+                    });
             });
 
         modelBuilder.Entity("Domain.Entities.AssistanceRequest", b =>
@@ -777,6 +782,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(256)
                     .HasColumnType("nvarchar(256)");
 
+                b.Property<bool>("EmailNotificationsEnabled")
+                    .HasColumnType("bit");
+
                 b.Property<string>("FullName")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -788,9 +796,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<string>("PhoneNumber")
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
                 b.Property<string>("Role")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
+
+                b.Property<bool>("SmsNotificationsEnabled")
+                    .HasColumnType("bit");
 
                 b.HasKey("Id");
 
@@ -805,10 +820,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         Id = new Guid("11111111-1111-1111-1111-111111111111"),
                         CreatedAt = new DateTime(2026, 11, 26, 0, 0, 0, 0, DateTimeKind.Utc),
                         Email = "citizen@test.local",
+                        EmailNotificationsEnabled = true,
                         FullName = "Test Citizen",
                         IsActive = true,
                         PasswordHash = "$2b$12$V3692I936tFM/cX1p9miBOmwiQm8Jp9lmirzRC11odtdFP3idAkfq",
-                        Role = "Citizen"
+                        Role = "Citizen",
+                        SmsNotificationsEnabled = false
                     });
             });
 

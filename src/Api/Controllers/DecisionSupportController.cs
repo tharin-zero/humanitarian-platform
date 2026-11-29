@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Coordinator,Admin")]
+[Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
 [Route("api/decision-support")]
 public class DecisionSupportController : ControllerBase
 {

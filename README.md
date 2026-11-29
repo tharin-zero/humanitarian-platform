@@ -112,3 +112,7 @@ See `PHASE-4-INSTRUCTIONS.md` for volunteer profile, skills, availability, assig
 \n\n## Phase 5 – Donation Management\nSee `PHASE-5-INSTRUCTIONS.md` for the donor, campaign, donation and allocation API workflows and migration instructions.\n
 ## Phase 9
 See `PHASE-9-INSTRUCTIONS.md` for operational reporting endpoints, secure request evidence uploads, migration steps and verification.
+
+
+## Phase 3 — Notification delivery and preferences
+See `PHASE-3-NOTIFICATIONS-INSTRUCTIONS.md` for the combined Phase 3.1 and 3.3 implementation, configuration, migration order, and verification steps.

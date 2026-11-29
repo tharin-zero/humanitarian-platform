@@ -72,7 +72,7 @@ public class RequestsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> ChangeStatus(
         Guid id,
         ChangeStatusDto dto)

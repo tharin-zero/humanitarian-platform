@@ -74,20 +74,28 @@ public sealed class Phase3ManagementService
         ValidateFacilities(dto.Facilities);
         var shelter = await _repository.GetShelterAsync(id);
         if (shelter is null) return null;
-        if (dto.Capacity < shelter.CurrentOccupancy)
-            throw new InvalidOperationException("Capacity cannot be lower than current occupancy.");
+        if (dto.Capacity < 1)
+            throw new ArgumentOutOfRangeException(nameof(dto.Capacity), "Capacity must be at least one.");
+
         shelter.Name = dto.Name.Trim(); shelter.Address = dto.Address.Trim();
         shelter.Latitude = dto.Latitude; shelter.Longitude = dto.Longitude;
         shelter.Capacity = dto.Capacity; shelter.Availability = dto.Availability;
         shelter.WheelchairAccessible = dto.WheelchairAccessible;
         shelter.Facilities = dto.Facilities.Select(x => new ShelterFacility { ShelterId = id, Name = x.Trim() }).ToList();
+
         await _unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            await _repository.SaveShelterAsync(shelter);
+            var saved = await _repository.TryUpdateShelterAsync(shelter);
+            if (!saved)
+                throw new InvalidOperationException(
+                    "Capacity cannot be lower than the shelter's current occupancy. The shelter may also have changed; reload and retry.");
+
             await Audit(actor, "ShelterUpdated", id, shelter.Name);
             return true;
         });
-        return ToDto(shelter);
+
+        var refreshed = await _repository.GetShelterAsync(id);
+        return refreshed is null ? null : ToDto(refreshed);
     }
 
     public async Task<bool> DeleteShelterAsync(Guid id, Guid actor)
@@ -172,36 +180,48 @@ public sealed class Phase3ManagementService
         return true;
     }
 
-    public async Task<ResourceResponseDto?> AdjustStockAsync(Guid id, ResourceStockOperationDto dto, Guid actor)
-    {
-        await EnsureStaffAsync(actor);
-        var resource = await _repository.GetResourceAsync(id);
-        if (resource is null) return null;
-        await _unitOfWork.ExecuteInTransactionAsync(async () =>
-        {
-            resource.AddStock(dto.Quantity);
-            await _repository.SaveResourceAsync(resource);
-            await _repository.AddMovementAsync(Movement(id, ResourceMovementType.Adjustment, dto.Quantity, dto.Reason, actor, null));
-            await Audit(actor, "ResourceStockAdjusted", id, $"+{dto.Quantity}: {dto.Reason}");
-            return true;
-        });
-        return ToDto(resource);
-    }
+    public Task<ResourceResponseDto?> AdjustStockAsync(
+        Guid id, ResourceStockOperationDto dto, Guid actor)
+        => AddStockAsync(id, dto, actor, ResourceMovementType.Adjustment,
+            "ResourceStockAdjusted");
 
-    public async Task<ResourceResponseDto?> ReplenishAsync(Guid id, ResourceStockOperationDto dto, Guid actor)
+    public Task<ResourceResponseDto?> ReplenishAsync(
+        Guid id, ResourceStockOperationDto dto, Guid actor)
+        => AddStockAsync(id, dto, actor, ResourceMovementType.Replenishment,
+            "ResourceReplenished");
+
+    private async Task<ResourceResponseDto?> AddStockAsync(
+        Guid id,
+        ResourceStockOperationDto dto,
+        Guid actor,
+        ResourceMovementType movementType,
+        string auditAction)
     {
         await EnsureStaffAsync(actor);
+
+        if (dto.Quantity <= 0)
+            throw new ArgumentException("Quantity must be greater than zero.");
+
         var resource = await _repository.GetResourceAsync(id);
         if (resource is null) return null;
+
         await _unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            resource.AddStock(dto.Quantity);
-            await _repository.SaveResourceAsync(resource);
-            await _repository.AddMovementAsync(Movement(id, ResourceMovementType.Replenishment, dto.Quantity, dto.Reason, actor, null));
-            await Audit(actor, "ResourceReplenished", id, $"+{dto.Quantity}: {dto.Reason}");
+            var updated = await _repository.TryAddStockAsync(id, dto.Quantity);
+            if (!updated)
+                throw new InvalidOperationException(
+                    "Stock could not be increased. The resource may no longer exist or the quantity would exceed the supported limit.");
+
+            await _repository.AddMovementAsync(
+                Movement(id, movementType, dto.Quantity, dto.Reason, actor, null));
+
+            await Audit(actor, auditAction, id, $"+{dto.Quantity}: {dto.Reason}");
             return true;
         });
-        return ToDto(resource);
+
+        // ExecuteUpdate bypasses EF's change tracker, so retrieve a fresh value.
+        resource = await _repository.GetResourceAsync(id);
+        return resource is null ? null : ToDto(resource);
     }
 
     public async Task<ResourceResponseDto?> DispatchAsync(Guid id, DispatchResourceDto dto, Guid actor)
