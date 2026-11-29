@@ -36,13 +36,29 @@ public sealed class Phase3Repository : IPhase3Repository
         return q.OrderBy(r => r.Name).ToListAsync();
     }
 
-    public Task<Resource?> GetResourceAsync(Guid id) => _db.Resources.FirstOrDefaultAsync(r => r.Id == id);
+    public Task<Resource?> GetResourceAsync(Guid id) =>
+        _db.Resources.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
     public async Task AddResourceAsync(Resource resource) { _db.Resources.Add(resource); await _db.SaveChangesAsync(); }
     public async Task SaveResourceAsync(Resource resource) { _db.Resources.Update(resource); await _db.SaveChangesAsync(); }
     public async Task DeleteResourceAsync(Resource resource) { _db.Resources.Remove(resource); await _db.SaveChangesAsync(); }
     public async Task AddMovementAsync(ResourceMovement movement) { _db.ResourceMovements.Add(movement); await _db.SaveChangesAsync(); }
     public Task<List<ResourceMovement>> GetMovementsAsync(Guid resourceId) =>
         _db.ResourceMovements.Where(m => m.ResourceId == resourceId).OrderByDescending(m => m.OccurredAt).ToListAsync();
+
+    public async Task<bool> TryAddStockAsync(Guid resourceId, int quantity)
+    {
+        if (quantity <= 0) return false;
+
+        // Keep the addition atomic and prevent integer overflow.
+        var maximumExistingQuantity = int.MaxValue - quantity;
+        var rows = await _db.Resources
+            .Where(r => r.Id == resourceId && r.QuantityAvailable <= maximumExistingQuantity)
+            .ExecuteUpdateAsync(s => s.SetProperty(
+                r => r.QuantityAvailable,
+                r => r.QuantityAvailable + quantity));
+
+        return rows == 1;
+    }
 
     public async Task<bool> TryDispatchAsync(Guid resourceId, int quantity)
     {
