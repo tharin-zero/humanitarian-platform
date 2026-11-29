@@ -111,7 +111,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique()
                     .HasFilter("[ShelterId] IS NOT NULL");
 
-                b.ToTable("Allocations");
+                b.ToTable("Allocations", t =>
+                    {
+                        t.HasCheckConstraint("CK_Allocations_ExactlyOneTarget", "([ShelterId] IS NOT NULL AND [ResourceId] IS NULL) OR ([ShelterId] IS NULL AND [ResourceId] IS NOT NULL)");
+                        t.HasCheckConstraint("CK_Allocations_PositiveQuantity", "[Quantity] > 0");
+                    });
             });
 
         modelBuilder.Entity("Domain.Entities.AssistanceRequest", b =>
