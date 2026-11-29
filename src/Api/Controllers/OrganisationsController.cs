@@ -57,7 +57,7 @@ public class OrganisationsController : ControllerBase
     }
 
     [HttpGet("admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> GetAllForAdmin()
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -112,7 +112,7 @@ public class OrganisationsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> SetStatus(Guid id, SetOrganisationStatusDto dto)
     {
         if (!TryGetCurrentUserId(out var userId))

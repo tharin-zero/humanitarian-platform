@@ -1,3 +1,4 @@
+using Api.Security;
 using Domain.Enums;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/reports")]
-[Authorize(Roles = "Admin,Coordinator")]
+[Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
 public class ReportsController : ControllerBase
 {
     private readonly AppDbContext _db;

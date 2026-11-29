@@ -137,7 +137,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(SecurityPolicies.Configure);
 
 builder.Services.AddRateLimiter(options =>
 {

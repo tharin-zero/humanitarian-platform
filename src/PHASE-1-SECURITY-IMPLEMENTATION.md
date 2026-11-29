@@ -1,24 +1,50 @@
-# Security Consistency — Phase 1 (Items 1–3)
+# Security Consistency — Phase 1 (Items 4–6)
 
-Implemented on the supplied current backend.
+This package builds on the supplied Phase 1 items 1–3 source.
 
-## Included
+## Item 4 — Centralized role-permission matrix
 
-1. **Central user identity extraction** — API controllers now use `ClaimsPrincipalExtensions.TryGetUserId`, which accepts the API's canonical JWT `sub` claim and rejects unauthenticated or malformed identities.
-2. **Active-account enforcement** — JWT bearer validation looks up the account in the database on every authenticated request. Missing or inactive accounts fail authentication. Public registration/login remain available without a token.
-3. **Fresh role enforcement** — the role claim from the token is removed and replaced with the current database role during token validation. Role changes therefore take effect for the next request using an existing token.
+Added `Api.Security.SecurityPolicies` and registered three named policies:
+- `Authenticated`: any authenticated account.
+- `CoordinatorOrAdmin`: Coordinator or Admin.
+- `AdminOnly`: Admin only.
 
-## Database and migration
+Replaced duplicated role-string attributes across controllers with these named policies. The role matrix preserves the existing endpoint permissions; it does not silently grant new access.
 
-No schema changes were made. No EF migration is required.
+## Item 5 — Sensitive operation and ownership review
 
-## Behaviour notes
+Reviewed and retained the existing ownership/role enforcement for:
+- Assistance request details: requester or Coordinator/Admin.
+- Evidence upload/list/download: request owner or Coordinator/Admin.
+- Volunteer self-service: profile/assignment scope is tied to the authenticated volunteer; staff assignment actions require staff roles.
+- Donations: citizen donation queries are scoped to the donor associated with that citizen; staff-only campaign/status/allocation operations remain restricted.
+- Organisation operations: owner and Admin checks remain in the organisation service.
+- Audit, reports, admin user management and external integration endpoints: named role policies now centralize their existing role requirements.
 
-- Every request authenticated with a bearer token now requires a database lookup. If the database is unavailable, token validation cannot complete; this is intentional fail-closed behaviour.
-- Existing JWTs continue to work, but their role is refreshed from SQL Server on each request.
-- The API's own tokens use the `sub` claim. Tokens from any external issuer or older custom format without a valid GUID `sub` are rejected.
-- This phase does not yet standardize the role-permission matrix or perform resource ownership review; those are Phase 1 items 4–6 and remain intentionally untouched.
+No business ownership rules were intentionally broadened. This is a source-level review; runtime/API authorization tests for every ownership branch remain a follow-up if any manual test reveals a gap.
 
-## Verification
+## Item 6 — Security regression tests
 
-Run `dotnet build` and `dotnet test` locally. The current test project does not yet include dedicated API-level tests for the bearer event, so manually verify: deactivate a user, reuse their token (expect 401); change an Admin to Citizen, reuse the same token on an Admin endpoint (expect 403).
+Added `SecurityPolicyTests` covering the central policy definitions:
+- CoordinatorOrAdmin contains exactly Coordinator and Admin.
+- AdminOnly contains exactly Admin.
+- Authenticated requires an authenticated principal.
+
+The existing bearer validation from items 1–3 remains responsible for rejecting inactive/missing users and refreshing the role claim from SQL Server on every authenticated request.
+
+## Important verification
+
+Run from the solution directory:
+
+```powershell
+dotnet build
+dotnet test
+```
+
+The test project now references the API project so it can test the actual policy definitions. Restore may take longer the first time.
+
+No database schema changes were made. No EF migration is required.
+
+## Scope boundaries
+
+This phase does not change endpoint business workflows, DTO contracts, database schema, or Git history. It preserves existing role assignments and endpoint-level permissions. If you want a different permission matrix (for example, Donor or Volunteer access to additional operations), that should be an explicit product decision rather than an incidental security refactor.

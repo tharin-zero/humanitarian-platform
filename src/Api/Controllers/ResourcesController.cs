@@ -33,7 +33,7 @@ public sealed class ResourcesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Create(CreateResourceDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -42,7 +42,7 @@ public sealed class ResourcesController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Update(Guid id, UpdateResourceDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -51,7 +51,7 @@ public sealed class ResourcesController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> Delete(Guid id)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -61,7 +61,7 @@ public sealed class ResourcesController : ControllerBase
     }
 
     [HttpPost("{id:guid}/adjustments")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Adjust(Guid id, ResourceStockOperationDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -70,7 +70,7 @@ public sealed class ResourcesController : ControllerBase
     }
 
     [HttpPost("{id:guid}/replenishments")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Replenish(Guid id, ResourceStockOperationDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -79,7 +79,7 @@ public sealed class ResourcesController : ControllerBase
     }
 
     [HttpPost("{id:guid}/dispatches")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Dispatch(Guid id, DispatchResourceDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -89,7 +89,7 @@ public sealed class ResourcesController : ControllerBase
     }
 
     [HttpGet("{id:guid}/movements")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Movements(Guid id)
     {
         if (!Actor(out _)) return Unauthorized();

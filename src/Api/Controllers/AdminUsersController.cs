@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Policy = SecurityPolicies.AdminOnly)]
 [Route("api/admin/users")]
 public class AdminUsersController : ControllerBase
 {

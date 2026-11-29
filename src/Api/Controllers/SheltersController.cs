@@ -33,7 +33,7 @@ public sealed class SheltersController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Create(CreateShelterDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -42,7 +42,7 @@ public sealed class SheltersController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Update(Guid id, UpdateShelterDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -52,7 +52,7 @@ public sealed class SheltersController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = SecurityPolicies.AdminOnly)]
     public async Task<IActionResult> Delete(Guid id)
     {
         if (!Actor(out var actor)) return Unauthorized();
@@ -62,7 +62,7 @@ public sealed class SheltersController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/availability")]
-    [Authorize(Roles = "Coordinator,Admin")]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
     public async Task<IActionResult> Availability(Guid id, SetShelterAvailabilityDto dto)
     {
         if (!Actor(out var actor)) return Unauthorized();
