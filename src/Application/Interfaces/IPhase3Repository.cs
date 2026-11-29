@@ -8,6 +8,7 @@ public interface IPhase3Repository
     Task<Shelter?> GetShelterAsync(Guid id);
     Task AddShelterAsync(Shelter shelter);
     Task SaveShelterAsync(Shelter shelter);
+    Task<bool> TryUpdateShelterAsync(Shelter shelter);
     Task DeleteShelterAsync(Shelter shelter);
     Task<List<Resource>> GetResourcesAsync(Domain.Enums.ResourceCategory? category, bool lowStockOnly);
     Task<Resource?> GetResourceAsync(Guid id);

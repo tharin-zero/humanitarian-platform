@@ -74,20 +74,28 @@ public sealed class Phase3ManagementService
         ValidateFacilities(dto.Facilities);
         var shelter = await _repository.GetShelterAsync(id);
         if (shelter is null) return null;
-        if (dto.Capacity < shelter.CurrentOccupancy)
-            throw new InvalidOperationException("Capacity cannot be lower than current occupancy.");
+        if (dto.Capacity < 1)
+            throw new ArgumentOutOfRangeException(nameof(dto.Capacity), "Capacity must be at least one.");
+
         shelter.Name = dto.Name.Trim(); shelter.Address = dto.Address.Trim();
         shelter.Latitude = dto.Latitude; shelter.Longitude = dto.Longitude;
         shelter.Capacity = dto.Capacity; shelter.Availability = dto.Availability;
         shelter.WheelchairAccessible = dto.WheelchairAccessible;
         shelter.Facilities = dto.Facilities.Select(x => new ShelterFacility { ShelterId = id, Name = x.Trim() }).ToList();
+
         await _unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            await _repository.SaveShelterAsync(shelter);
+            var saved = await _repository.TryUpdateShelterAsync(shelter);
+            if (!saved)
+                throw new InvalidOperationException(
+                    "Capacity cannot be lower than the shelter's current occupancy. The shelter may also have changed; reload and retry.");
+
             await Audit(actor, "ShelterUpdated", id, shelter.Name);
             return true;
         });
-        return ToDto(shelter);
+
+        var refreshed = await _repository.GetShelterAsync(id);
+        return refreshed is null ? null : ToDto(refreshed);
     }
 
     public async Task<bool> DeleteShelterAsync(Guid id, Guid actor)

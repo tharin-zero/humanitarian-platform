@@ -16,6 +16,7 @@ public class ShelterRepository : IShelterRepository
         var affected = await _context.Shelters
             .Where(s => s.Id == shelterId
                 && s.IsOpen
+                && s.Availability == Domain.Enums.ShelterAvailability.Available
                 && s.Capacity - s.CurrentOccupancy >= people)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(
