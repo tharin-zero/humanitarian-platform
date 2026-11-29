@@ -1,3 +1,4 @@
+using Infrastructure.Outbox;
 
 using Application.Interfaces;
 using Application.Services;
@@ -20,6 +21,7 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IOutboxPublisher, OutboxPublisher>();
 
         services.AddScoped<IAssistanceRequestRepository, AssistanceRequestRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
