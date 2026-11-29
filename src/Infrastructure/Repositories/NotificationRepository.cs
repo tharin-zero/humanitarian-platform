@@ -24,11 +24,13 @@ public class NotificationRepository : INotificationRepository
         {
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (IsDuplicateKeyException(ex))
+        catch (DbUpdateException)
         {
-            // Another request already inserted this notification.
-            // Ignore the duplicate and keep the transaction usable.
             _context.Entry(notification).State = EntityState.Detached;
+            if (!await _context.Notifications.AnyAsync(n =>
+                    n.UserId == notification.UserId &&
+                    n.DeduplicationKey == notification.DeduplicationKey))
+                throw;
         }
     }
 
@@ -39,13 +41,5 @@ public class NotificationRepository : INotificationRepository
             .Where(n => n.UserId == userId)
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync();
-    }
-
-    private static bool IsDuplicateKeyException(DbUpdateException exception)
-    {
-        var sqlException = exception.GetBaseException() as SqlException;
-
-        return sqlException is not null &&
-               (sqlException.Number == 2601 || sqlException.Number == 2627);
     }
 }

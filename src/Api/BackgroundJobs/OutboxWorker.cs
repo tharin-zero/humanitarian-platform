@@ -11,6 +11,16 @@ namespace Api.BackgroundJobs;
 public sealed class OutboxWorker : BackgroundService
 {
     private const int MaxAttempts = 8;
+
+    public static TimeSpan ComputeBackoff(int attempt)
+    {
+        if (attempt <= 0) throw new ArgumentOutOfRangeException(nameof(attempt));
+        var seconds = Math.Min(3600d, 5d * Math.Pow(2d, attempt - 1));
+        return TimeSpan.FromSeconds(seconds);
+    }
+
+    public static string GetFailureStatus(int attempts) =>
+        attempts >= MaxAttempts ? "DeadLetter" : "Pending";
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<OutboxWorker> _logger;
 
@@ -44,17 +54,9 @@ public sealed class OutboxWorker : BackgroundService
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var now = DateTime.UtcNow;
 
-        var item = await db.OutboxMessages
-            .Where(x => (x.Status == "Pending" && x.NextAttemptAt <= now) || (x.Status == "Processing" && x.LockedUntil <= now))
-            .OrderBy(x => x.OccurredAt)
-            .FirstOrDefaultAsync(token);
-
-        if (item is null) return false;
-
-        item.Status = "Processing";
-        item.Attempts++;
-        item.LockedUntil = now.AddMinutes(2);
-        await db.SaveChangesAsync(token);
+        var claimedId = await ClaimNextAsync(db, now, token);
+        if (claimedId is null) return false;
+        var item = await db.OutboxMessages.SingleAsync(x => x.Id == claimedId, token);
 
         try
         {
@@ -81,17 +83,21 @@ public sealed class OutboxWorker : BackgroundService
             if (recipient is null)
                 throw new InvalidOperationException("Notification recipient does not exist or is inactive.");
 
-            if (recipient.EmailNotificationsEnabled)
+            if (recipient.EmailNotificationsEnabled && item.EmailSentAt is null)
             {
                 var emailSender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
                 await emailSender.SendAsync(new EmailMessage(recipient.Email, job.Title, job.Message), token);
+                item.EmailSentAt = DateTime.UtcNow;
+                await db.SaveChangesAsync(token);
             }
 
-            if (recipient.SmsNotificationsEnabled && !string.IsNullOrWhiteSpace(recipient.PhoneNumber))
+            if (recipient.SmsNotificationsEnabled && !string.IsNullOrWhiteSpace(recipient.PhoneNumber) && item.SmsSentAt is null)
             {
                 var smsSender = scope.ServiceProvider.GetRequiredService<ISmsSender>();
                 var smsBody = string.IsNullOrWhiteSpace(job.Title) ? job.Message : $"{job.Title}: {job.Message}";
                 await smsSender.SendAsync(new SmsMessage(recipient.PhoneNumber, smsBody), token);
+                item.SmsSentAt = DateTime.UtcNow;
+                await db.SaveChangesAsync(token);
             }
 
             item.Status = "Processed";
@@ -100,16 +106,54 @@ public sealed class OutboxWorker : BackgroundService
             item.LastError = null;
             await db.SaveChangesAsync(token);
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // Lease expiry permits recovery after shutdown without treating cancellation as a delivery failure.
+            throw;
+        }
         catch (Exception ex)
         {
-            item.LastError = ex.Message.Length > 2000 ? ex.Message[..2000] : ex.Message;
-            item.LockedUntil = null;
-            item.Status = item.Attempts >= MaxAttempts ? "DeadLetter" : "Pending";
-            item.NextAttemptAt = DateTime.UtcNow.AddSeconds(Math.Min(3600, Math.Pow(2, item.Attempts) * 5));
+            RecordFailure(item, ex, DateTime.UtcNow);
             await db.SaveChangesAsync(token);
             _logger.LogWarning(ex, "Outbox message {OutboxId} failed on attempt {Attempt}.", item.Id, item.Attempts);
         }
 
         return true;
+    }
+
+    internal static async Task<Guid?> ClaimNextAsync(AppDbContext db, DateTime now, CancellationToken token)
+    {
+        // A conditional update is the concurrency boundary: only the worker
+        // that changes the row may deliver it. Expired processing leases recover here.
+        var candidate = await db.OutboxMessages
+            .AsNoTracking()
+            .Where(x => (x.Status == "Pending" && x.NextAttemptAt <= now) ||
+                        (x.Status == "Processing" && x.LockedUntil <= now))
+            .OrderBy(x => x.OccurredAt)
+            .ThenBy(x => x.Id)
+            .Select(x => new { x.Id })
+            .FirstOrDefaultAsync(token);
+
+        if (candidate is null) return null;
+
+        var lockUntil = now.AddMinutes(2);
+        var claimed = await db.OutboxMessages
+            .Where(x => x.Id == candidate.Id &&
+                        ((x.Status == "Pending" && x.NextAttemptAt <= now) ||
+                         (x.Status == "Processing" && x.LockedUntil <= now)))
+            .ExecuteUpdateAsync(update => update
+                .SetProperty(x => x.Status, "Processing")
+                .SetProperty(x => x.Attempts, x => x.Attempts + 1)
+                .SetProperty(x => x.LockedUntil, lockUntil), token);
+
+        return claimed == 1 ? candidate.Id : null;
+    }
+
+    internal static void RecordFailure(OutboxMessage item, Exception exception, DateTime now)
+    {
+        item.LastError = exception.Message.Length > 2000 ? exception.Message[..2000] : exception.Message;
+        item.LockedUntil = null;
+        item.Status = GetFailureStatus(item.Attempts);
+        if (item.Status == "Pending") item.NextAttemptAt = now.Add(ComputeBackoff(item.Attempts));
     }
 }

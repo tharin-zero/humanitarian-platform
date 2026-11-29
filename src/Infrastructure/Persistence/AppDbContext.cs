@@ -267,6 +267,14 @@ public class AppDbContext : DbContext
             .Property(x => x.LastError).HasMaxLength(2000);
 
         modelBuilder.Entity<OutboxMessage>()
+            .Property(x => x.DeduplicationKey).HasMaxLength(200);
+
+        modelBuilder.Entity<OutboxMessage>()
+            .HasIndex(x => new { x.EventType, x.DeduplicationKey })
+            .IsUnique()
+            .HasFilter("[DeduplicationKey] IS NOT NULL");
+
+        modelBuilder.Entity<OutboxMessage>()
             .HasIndex(x => new { x.Status, x.NextAttemptAt, x.OccurredAt });
 
         // Organisation constraints.

@@ -11,4 +11,7 @@ public class OutboxMessage
     public DateTime? ProcessedAt { get; set; }
     public DateTime? LockedUntil { get; set; }
     public string? LastError { get; set; }
+    public DateTime? EmailSentAt { get; set; }
+    public DateTime? SmsSentAt { get; set; }
+    public string? DeduplicationKey { get; set; }
 }
