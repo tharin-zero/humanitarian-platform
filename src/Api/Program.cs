@@ -6,6 +6,8 @@ using Application.Services;
 using Infrastructure.AI;
 using Infrastructure;
 using Infrastructure.Security;
+using Infrastructure.Integrations;
+using Application.Integrations;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -24,6 +26,15 @@ if (string.IsNullOrWhiteSpace(jwtOptions.Key) || jwtOptions.Key.Length < 32)
 
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddInfrastructure(connectionString);
+
+// Phase 7 external integrations. Secrets should be supplied through environment variables/user-secrets.
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Integrations:Smtp"));
+builder.Services.Configure<TwilioOptions>(builder.Configuration.GetSection("Integrations:Twilio"));
+builder.Services.Configure<MappingOptions>(builder.Configuration.GetSection("Integrations:Mapping"));
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddHttpClient<ISmsSender, TwilioSmsSender>();
+builder.Services.AddHttpClient<IGeocodingProvider, NominatimGeocodingProvider>();
+builder.Services.AddHttpClient<IWeatherProvider, OpenMeteoWeatherProvider>();
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AssistanceRequestService>();
