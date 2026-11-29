@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128124951_AddVolunteerManagement";
+    public override string LastMigrationId => "20261128132212_AddDonationManagement";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -237,6 +237,205 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         StartedAt = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Utc),
                         Type = "Flood"
                     });
+            });
+
+        modelBuilder.Entity("Domain.Entities.Donation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<Guid?>("CampaignId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Condition")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("CrisisEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Currency")
+                    .HasMaxLength(3)
+                    .HasColumnType("nvarchar(3)");
+
+                b.Property<Guid>("DonorId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("MaterialName")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Notes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("PaymentReference")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<decimal?>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<DateTime?>("ReceivedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("RecordedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Unit")
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CrisisEventId");
+
+                b.HasIndex("CampaignId", "Status");
+
+                b.HasIndex("DonorId", "CreatedAt");
+
+                b.ToTable("Donations");
+            });
+
+        modelBuilder.Entity("Domain.Entities.DonationAllocation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("AllocatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("AllocatedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<Guid?>("CrisisEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("DonationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Notes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<decimal?>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<Guid?>("ShelterId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CrisisEventId");
+
+                b.HasIndex("DonationId");
+
+                b.HasIndex("ShelterId");
+
+                b.ToTable("DonationAllocations");
+            });
+
+        modelBuilder.Entity("Domain.Entities.DonationCampaign", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("CrisisEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("nvarchar(3)");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("EndsAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<decimal?>("MonetaryTarget")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<DateTime>("StartsAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("DonationCampaigns");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Donor", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Address")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Phone")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId")
+                    .IsUnique()
+                    .HasFilter("[UserId] IS NOT NULL");
+
+                b.ToTable("Donors");
             });
 
         modelBuilder.Entity("Domain.Entities.Notification", b =>
@@ -752,6 +951,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("RequestedByUser");
             });
 
+        modelBuilder.Entity("Domain.Entities.Donation", b =>
+            {
+                b.HasOne("Domain.Entities.DonationCampaign", null)
+                    .WithMany()
+                    .HasForeignKey("CampaignId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Domain.Entities.CrisisEvent", null)
+                    .WithMany()
+                    .HasForeignKey("CrisisEventId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Domain.Entities.Donor", "Donor")
+                    .WithMany()
+                    .HasForeignKey("DonorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Donor");
+            });
+
+        modelBuilder.Entity("Domain.Entities.DonationAllocation", b =>
+            {
+                b.HasOne("Domain.Entities.CrisisEvent", null)
+                    .WithMany()
+                    .HasForeignKey("CrisisEventId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Domain.Entities.Donation", "Donation")
+                    .WithMany("Allocations")
+                    .HasForeignKey("DonationId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Domain.Entities.Shelter", null)
+                    .WithMany()
+                    .HasForeignKey("ShelterId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Donation");
+            });
+
         modelBuilder.Entity("Domain.Entities.Notification", b =>
             {
                 b.HasOne("Domain.Entities.User", null)
@@ -837,6 +1078,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.CrisisEvent", b =>
             {
                 b.Navigation("Requests");
+            });
+
+        modelBuilder.Entity("Domain.Entities.Donation", b =>
+            {
+                b.Navigation("Allocations");
             });
 
         modelBuilder.Entity("Domain.Entities.Shelter", b =>

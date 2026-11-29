@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Application.Services;
+using Infrastructure.AI;
 using Infrastructure;
 using Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -36,7 +37,9 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<CrisisEventService>();
 builder.Services.AddScoped<OrganisationService>();
 builder.Services.AddScoped<Phase3ManagementService>();
-builder.Services.AddScoped<VolunteerService>();\nbuilder.Services.AddScoped<DonationService>();
+builder.Services.AddScoped<VolunteerService>();
+builder.Services.AddScoped<DonationService>();
+builder.Services.AddScoped<Phase6DecisionSupportService>();
 
 // Standardized API error responses.
 builder.Services.AddProblemDetails();
