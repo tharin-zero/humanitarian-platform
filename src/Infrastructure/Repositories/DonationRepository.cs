@@ -1,3 +1,4 @@
+using Application.DTOs;
 using Application.Interfaces;
 using Domain.Entities;
 using Domain.Enums;
@@ -13,7 +14,36 @@ public class DonationRepository : IDonationRepository
  public async Task AddDonorAsync(Donor x){_db.Donors.Add(x);await _db.SaveChangesAsync();}
  public Task<List<Donor>> GetDonorsAsync()=>_db.Donors.AsNoTracking().OrderBy(x=>x.Name).ToListAsync();
  public Task<DonationCampaign?> GetCampaignAsync(Guid id)=>_db.DonationCampaigns.FirstOrDefaultAsync(x=>x.Id==id);
- public Task<List<DonationCampaign>> GetCampaignsAsync()=>_db.DonationCampaigns.AsNoTracking().OrderByDescending(x=>x.CreatedAt).ToListAsync();
+  public Task<List<DonationCampaign>> GetCampaignsAsync()=>_db.DonationCampaigns.AsNoTracking().OrderByDescending(x=>x.CreatedAt).ToListAsync();
+  public async Task<Dictionary<Guid, CampaignTotals>> GetCampaignTotalsAsync()
+  {
+    var donations = await _db.Donations.AsNoTracking()
+      .Where(x => x.CampaignId != null)
+      .GroupBy(x => x.CampaignId!.Value)
+      .Select(g => new
+      {
+        CampaignId = g.Key,
+        Received = g.Where(x => x.Type == DonationType.Monetary && x.Status == DonationStatus.Received)
+          .Sum(x => (decimal?)x.Amount) ?? 0m,
+        Pledged = g.Where(x => x.Type == DonationType.Monetary && x.Status == DonationStatus.Pledged)
+          .Sum(x => (decimal?)x.Amount) ?? 0m,
+        Count = g.Count()
+      }).ToListAsync();
+    var allocations = await _db.DonationAllocations.AsNoTracking()
+      .Join(_db.Donations.AsNoTracking().Where(x => x.CampaignId != null),
+        a => a.DonationId, d => d.Id,
+        (a, d) => new { d.CampaignId, a.Amount })
+      .GroupBy(x => x.CampaignId!.Value)
+      .Select(g => new { CampaignId = g.Key, Allocated = g.Sum(x => x.Amount ?? 0m) })
+      .ToListAsync();
+    var allocatedById = allocations.ToDictionary(x => x.CampaignId, x => x.Allocated);
+    return donations.ToDictionary(
+      x => x.CampaignId,
+      x => new CampaignTotals(x.Received, x.Pledged,
+        allocatedById.GetValueOrDefault(x.CampaignId), x.Count));
+  }
+  public Task<string?> GetCrisisNameAsync(Guid id)=>_db.CrisisEvents.AsNoTracking().Where(x=>x.Id==id).Select(x=>(string?)x.Name).FirstOrDefaultAsync();
+  public Task<string?> GetShelterNameAsync(Guid id)=>_db.Shelters.AsNoTracking().Where(x=>x.Id==id).Select(x=>(string?)x.Name).FirstOrDefaultAsync();
  public async Task AddCampaignAsync(DonationCampaign x){_db.DonationCampaigns.Add(x);await _db.SaveChangesAsync();}
  public async Task SaveCampaignAsync(DonationCampaign x)=>await _db.SaveChangesAsync();
  public Task<Donation?> GetDonationAsync(Guid id)=>_db.Donations.Include(x=>x.Allocations).Include(x=>x.Donor).FirstOrDefaultAsync(x=>x.Id==id);

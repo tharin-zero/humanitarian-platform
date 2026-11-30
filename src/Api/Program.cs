@@ -1,9 +1,9 @@
+
 using Api.BackgroundJobs;
 using Api.Security;
 using Application.Interfaces;
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
-
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -14,8 +14,10 @@ using Infrastructure.Security;
 using Infrastructure.Integrations;
 using Application.Integrations;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,15 +34,17 @@ if (string.IsNullOrWhiteSpace(jwtOptions.Key) || jwtOptions.Key.Length < 32)
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddInfrastructure(connectionString);
 
-// Phase 7 external integrations. Secrets should be supplied through environment variables/user-secrets.
+// External integrations.
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Integrations:Smtp"));
 builder.Services.Configure<TwilioOptions>(builder.Configuration.GetSection("Integrations:Twilio"));
 builder.Services.Configure<MappingOptions>(builder.Configuration.GetSection("Integrations:Mapping"));
+
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddHttpClient<ISmsSender, TwilioSmsSender>();
 builder.Services.AddHttpClient<IGeocodingProvider, NominatimGeocodingProvider>();
 builder.Services.AddHttpClient<IWeatherProvider, OpenMeteoWeatherProvider>();
 
+// Application services.
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AssistanceRequestService>();
 builder.Services.AddScoped<AiReviewService>();
@@ -77,6 +81,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 
+// JWT authentication.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -97,14 +102,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = "role"
         };
 
-        // Never trust account status or role claims from an old JWT. Re-check the
-        // database on every authenticated request and refresh the role claim.
+        // Re-check account status and role on every authenticated request.
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = async context =>
             {
                 var principal = context.Principal;
                 var subject = principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+
                 if (!Guid.TryParse(subject, out var userId) || principal is null)
                 {
                     context.Fail("The access token does not contain a valid user identifier.");
@@ -113,6 +118,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
                 var users = context.HttpContext.RequestServices
                     .GetRequiredService<IUserRepository>();
+
                 var user = await users.GetByIdAsync(userId);
 
                 if (user is null || !user.IsActive)
@@ -129,6 +135,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
                 foreach (var roleClaim in identity.FindAll("role").ToList())
                     identity.RemoveClaim(roleClaim);
+
                 foreach (var roleClaim in identity.FindAll(ClaimTypes.Role).ToList())
                     identity.RemoveClaim(roleClaim);
 
@@ -139,6 +146,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization(SecurityPolicies.Configure);
 
+// Rate limiting.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -156,6 +164,7 @@ builder.Services.AddRateLimiter(options =>
                 }));
 });
 
+// Controllers and JSON settings.
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -163,6 +172,7 @@ builder.Services.AddControllers()
             new JsonStringEnumConverter());
     });
 
+// CORS.
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -175,7 +185,53 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddOpenApi();
+// OpenAPI with JWT Bearer authentication support.
+builder.Services.AddOpenApi(options =>
+{
+    // Register the Bearer security scheme.
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Components ??= new OpenApiComponents();
+
+        document.Components.SecuritySchemes ??=
+            new Dictionary<string, IOpenApiSecurityScheme>();
+
+        document.Components.SecuritySchemes["Bearer"] =
+            new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                Description = "Enter your JWT access token."
+            };
+
+        return Task.CompletedTask;
+    });
+
+    // Add the Bearer requirement to protected endpoints only.
+    options.AddOperationTransformer((operation, context, cancellationToken) =>
+    {
+        var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+
+        var allowsAnonymous = metadata.OfType<IAllowAnonymous>().Any();
+        var requiresAuthorization = metadata.OfType<IAuthorizeData>().Any();
+
+        if (requiresAuthorization && !allowsAnonymous)
+        {
+            operation.Security ??= [];
+
+            operation.Security.Add(
+                new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference(
+                        "Bearer",
+                        context.Document)] = []
+                });
+        }
+
+        return Task.CompletedTask;
+    });
+});
 
 var app = builder.Build();
 
@@ -186,7 +242,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
-}   
+}
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -208,4 +264,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-

@@ -15,7 +15,7 @@ namespace Api.Controllers;
 public class NotificationsController : ControllerBase
 {
     private static readonly Regex E164PhoneNumber =
-        new(@"^\\+[1-9]\\d{7,14}$", RegexOptions.Compiled);
+        new(@"^\+[1-9]\d{7,14}$", RegexOptions.Compiled);
 
     private readonly NotificationService _service;
     private readonly AppDbContext _db;
@@ -73,6 +73,7 @@ public class NotificationsController : ControllerBase
 
         user.EmailNotificationsEnabled = dto.EmailEnabled;
         user.SmsNotificationsEnabled = dto.SmsEnabled;
+        user.RequestStatusNotificationsEnabled = dto.RequestStatusEnabled;
 
         await _db.SaveChangesAsync();
 
@@ -122,5 +123,6 @@ public class NotificationsController : ControllerBase
         new(
             user.EmailNotificationsEnabled,
             user.SmsNotificationsEnabled,
-            !string.IsNullOrWhiteSpace(user.PhoneNumber));
+            !string.IsNullOrWhiteSpace(user.PhoneNumber),
+            user.RequestStatusNotificationsEnabled);
 }

@@ -58,7 +58,9 @@ public class AllocationService
 
     public async Task<Allocation?> AllocateShelterAsync(
         Guid requestId,
-        Guid actorId)
+        Guid actorId,
+        Guid? shelterId = null,
+        int? quantity = null)
     {
         await EnsureAuthorizedStaffAsync(actorId);
 
@@ -70,6 +72,59 @@ public class AllocationService
                 return null;
 
             var existing = await _allocations.GetByRequestAsync(requestId);
+
+            if (shelterId.HasValue || quantity.HasValue)
+            {
+                if (!quantity.HasValue || quantity.Value <= 0)
+                    throw new ArgumentException("Quantity must be greater than zero.");
+
+                if (!shelterId.HasValue || shelterId.Value == Guid.Empty)
+                    throw new ArgumentException("Select a shelter.");
+
+                var selected = await _shelters.GetByIdAsync(shelterId.Value);
+
+                if (selected is null || !selected.IsOpen ||
+                    selected.Availability != ShelterAvailability.Available)
+                {
+                    throw new InvalidOperationException(
+                        "The selected shelter is not open and available.");
+                }
+
+                var admitted = await _shelters.TryAdmitAsync(selected.Id, quantity.Value);
+
+                if (!admitted)
+                {
+                    throw new InvalidOperationException(
+                        $"Only {Math.Max(0, selected.AvailableSpaces)} spaces remain at {selected.Name} (requested {quantity.Value}).");
+                }
+
+                if (existing.Any(a => a.ShelterId is not null))
+                    throw new InvalidOperationException(
+                        "This request already has a shelter allocation.");
+
+                var manualAllocation = new Allocation
+                {
+                    Id = Guid.NewGuid(),
+                    AssistanceRequestId = request.Id,
+                    ShelterId = selected.Id,
+                    Quantity = quantity.Value,
+                    AllocatedByUserId = actorId,
+                    AllocatedAt = DateTime.UtcNow
+                };
+
+                await _allocations.AddAsync(manualAllocation);
+
+                await _audit.AddAsync(new AuditEvent
+                {
+                    Action = "ShelterAllocated",
+                    EntityType = nameof(Allocation),
+                    EntityId = manualAllocation.Id,
+                    PerformedByUserId = actorId,
+                    Details = $"Allocated {quantity.Value} people to shelter {selected.Name} for request {request.Id}."
+                });
+
+                return manualAllocation;
+            }
 
             if (existing.Any(a => a.ShelterId is not null))
                 throw new InvalidOperationException(
@@ -83,11 +138,11 @@ public class AllocationService
                 throw new InvalidOperationException(
                     "No open shelter has space for this request.");
 
-            var admitted = await _shelters.TryAdmitAsync(
+            var autoAdmitted = await _shelters.TryAdmitAsync(
                 shelter.Id,
                 request.PeopleAffected);
 
-            if (!admitted)
+            if (!autoAdmitted)
                 throw new InvalidOperationException(
                     "The selected shelter no longer has enough available space. Please retry.");
 
@@ -118,7 +173,9 @@ public class AllocationService
 
     public async Task<Allocation?> AllocateResourceAsync(
         Guid requestId,
-        Guid actorId)
+        Guid actorId,
+        Guid? resourceId = null,
+        int? quantity = null)
     {
         await EnsureAuthorizedStaffAsync(actorId);
 
@@ -130,6 +187,71 @@ public class AllocationService
                 return null;
 
             var existing = await _allocations.GetByRequestAsync(requestId);
+
+            if (resourceId.HasValue || quantity.HasValue)
+            {
+                if (!quantity.HasValue || quantity.Value <= 0)
+                    throw new ArgumentException("Quantity must be greater than zero.");
+
+                if (!resourceId.HasValue || resourceId.Value == Guid.Empty)
+                    throw new ArgumentException("Select a resource.");
+
+                var selected = await _resources.GetByIdAsync(resourceId.Value);
+
+                if (selected is null)
+                    throw new InvalidOperationException("The selected resource does not exist.");
+
+                if (selected.Category != request.AidNeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Resource {selected.Name} provides {selected.Category}, but this request needs {request.AidNeeded}.");
+                }
+
+                var allocated = await _resources.TryAllocateAsync(selected.Id, quantity.Value);
+
+                if (!allocated)
+                {
+                    throw new InvalidOperationException(
+                        $"Only {Math.Max(0, selected.QuantityAvailable)} units of {selected.Name} remain (requested {quantity.Value}).");
+                }
+
+                if (existing.Any(a => a.ResourceId is not null))
+                    throw new InvalidOperationException(
+                        "This request already has a resource allocation.");
+
+                var manualAllocation = new Allocation
+                {
+                    Id = Guid.NewGuid(),
+                    AssistanceRequestId = request.Id,
+                    ResourceId = selected.Id,
+                    Quantity = quantity.Value,
+                    AllocatedByUserId = actorId,
+                    AllocatedAt = DateTime.UtcNow
+                };
+
+                await _resources.AddMovementAsync(new ResourceMovement
+                {
+                    ResourceId = selected.Id,
+                    Type = ResourceMovementType.Allocation,
+                    Quantity = quantity.Value,
+                    Reason = $"Allocated to assistance request {request.Id}.",
+                    PerformedByUserId = actorId,
+                    AssistanceRequestId = request.Id
+                });
+
+                await _allocations.AddAsync(manualAllocation);
+
+                await _audit.AddAsync(new AuditEvent
+                {
+                    Action = "ResourceAllocated",
+                    EntityType = nameof(Allocation),
+                    EntityId = manualAllocation.Id,
+                    PerformedByUserId = actorId,
+                    Details = $"Allocated {quantity.Value} units of {selected.Name} ({request.AidNeeded}) for request {request.Id}."
+                });
+
+                return manualAllocation;
+            }
 
             if (existing.Any(a => a.ResourceId is not null))
                 throw new InvalidOperationException(
@@ -143,11 +265,11 @@ public class AllocationService
                 throw new InvalidOperationException(
                     $"No {request.AidNeeded} resource has enough stock for this request.");
 
-            var allocated = await _resources.TryAllocateAsync(
+            var autoAllocated = await _resources.TryAllocateAsync(
                 resource.Id,
                 request.PeopleAffected);
 
-            if (!allocated)
+            if (!autoAllocated)
                 throw new InvalidOperationException(
                     "The selected resource no longer has enough stock. Please retry.");
 

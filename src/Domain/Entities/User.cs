@@ -10,6 +10,7 @@ public class User
     public string? PhoneNumber { get; set; }
     public bool EmailNotificationsEnabled { get; set; } = true;
     public bool SmsNotificationsEnabled { get; set; } = false;
+    public bool RequestStatusNotificationsEnabled { get; set; } = true;
     public string PasswordHash { get; set; } = string.Empty;
     public UserRole Role { get; set; } = UserRole.Citizen;
     public bool IsActive { get; set; } = true;

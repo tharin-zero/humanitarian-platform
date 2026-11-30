@@ -40,7 +40,7 @@ public sealed class ExternalIntegrationsController : ControllerBase
     }
 
     [HttpGet("geocode")]
-    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
+    [Authorize(Policy = SecurityPolicies.Authenticated)]
     public async Task<IActionResult> Geocode([FromQuery] string address, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(address)) return BadRequest(new { message = "Address is required." });

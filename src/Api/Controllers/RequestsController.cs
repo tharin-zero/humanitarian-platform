@@ -3,6 +3,7 @@ using Api.Security;
 using System.IdentityModel.Tokens.Jwt;
 using Application.DTOs;
 using Application.Services;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,11 +43,57 @@ public class RequestsController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(new { message = ex.Message });
         }
         catch (UnauthorizedAccessException)
         {
             return Forbid();
+        }
+    }
+
+    [HttpGet]
+    [Authorize(Policy = SecurityPolicies.CoordinatorOrAdmin)]
+    public async Task<IActionResult> List(
+        [FromQuery] string? status = null,
+        [FromQuery] string? urgency = null,
+        [FromQuery] Guid? crisisEventId = null,
+        [FromQuery] string? aidNeeded = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 25)
+    {
+        RequestStatus? parsedStatus = null;
+        UrgencyLevel? parsedUrgency = null;
+        ResourceCategory? parsedAid = null;
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            if (!Enum.TryParse(status, ignoreCase: true, out RequestStatus value) || !Enum.IsDefined(value))
+                return BadRequest(new { message = "Invalid request status." });
+            parsedStatus = value;
+        }
+
+        if (!string.IsNullOrWhiteSpace(urgency))
+        {
+            if (!Enum.TryParse(urgency, ignoreCase: true, out UrgencyLevel value) || !Enum.IsDefined(value))
+                return BadRequest(new { message = "Invalid urgency level." });
+            parsedUrgency = value;
+        }
+
+        if (!string.IsNullOrWhiteSpace(aidNeeded))
+        {
+            if (!Enum.TryParse(aidNeeded, ignoreCase: true, out ResourceCategory value) || !Enum.IsDefined(value))
+                return BadRequest(new { message = "Invalid aid type." });
+            parsedAid = value;
+        }
+
+        try
+        {
+            return Ok(await _service.GetStaffPageAsync(
+                parsedStatus, parsedUrgency, crisisEventId, parsedAid, page, pageSize));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 
@@ -98,7 +145,7 @@ public class RequestsController : ControllerBase
         }
         catch (InvalidOperationException ex)
         {
-            return Conflict(ex.Message);
+            return Conflict(new { message = ex.Message });
         }
     }
 

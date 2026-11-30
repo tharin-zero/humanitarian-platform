@@ -64,9 +64,17 @@ export const sessionService = {
       // The API issues "sub", "name", "email", and "role" claims.
       id: session.user?.id ?? claims.sub,
       fullName: session.user?.fullName ?? claims.name,
-      email: claims.email,
+      email: session.user?.email ?? claims.email,
       role: session.user?.role ?? claims.role
     };
+  },
+
+  updateUser(fields) {
+    const session = this.getSession();
+    if (!session) return null;
+    session.user = { ...session.user, ...fields };
+    sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+    return this.getUser();
   },
 
   isAuthenticated() {

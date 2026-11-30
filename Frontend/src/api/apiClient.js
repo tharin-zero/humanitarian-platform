@@ -85,9 +85,73 @@ async function request(method, path, body, options = {}) {
   }
 }
 
+async function requestBlob(path, options = {}) {
+  const url = `${baseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
+  const headers = new Headers(options.headers || {});
+  const token = sessionService.getToken();
+  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(new DOMException("Request timed out", "TimeoutError")), options.timeoutMs ?? timeoutMs);
+  const externalSignal = options.signal;
+  const abortFromExternal = () => controller.abort(externalSignal.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) abortFromExternal();
+    else externalSignal.addEventListener("abort", abortFromExternal, { once: true });
+  }
+
+  try {
+    const response = await fetch(url, { method: "GET", headers, signal: controller.signal });
+    if (!response.ok) {
+      if (response.status === 401) {
+        sessionService.clear();
+        window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+      }
+      const data = await parseResponse(response.clone());
+      const message = response.status === 403
+        ? "You do not have permission to perform this action."
+        : errorMessage(data, response.status);
+      throw new ApiError(message, { status: response.status, data, url });
+    }
+    const disposition = response.headers.get("content-disposition") || "";
+    const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+    const quoted = disposition.match(/filename="?([^";]+)"?/i)?.[1];
+    const fallback = encoded ? decodeURIComponent(encoded.trim()) : quoted?.trim();
+    return {
+      blob: await response.blob(),
+      fileName: fallback || "download",
+      contentType: response.headers.get("content-type") || "application/octet-stream"
+    };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error?.name === "AbortError" || error?.name === "TimeoutError") {
+      throw new ApiError("The request timed out. Please try again.", { url });
+    }
+    throw new ApiError("Unable to reach the API. Check the backend URL and your network connection.", { url });
+  } finally {
+    clearTimeout(timeout);
+    externalSignal?.removeEventListener("abort", abortFromExternal);
+  }
+}
+
+export function saveBlob(blob, fileName = "download") {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export const apiClient = Object.freeze({
   get: (path, options) => request("GET", path, undefined, options),
   post: (path, body, options) => request("POST", path, body, options),
+  postForm: (path, formData, options) => request("POST", path, formData, options),
+  upload: (path, formData, options) => request("POST", path, formData, options),
+  getBlob: (path, options) => requestBlob(path, options),
+  saveBlob,
   put: (path, body, options) => request("PUT", path, body, options),
   patch: (path, body, options) => request("PATCH", path, body, options),
   delete: (path, options) => request("DELETE", path, undefined, options),

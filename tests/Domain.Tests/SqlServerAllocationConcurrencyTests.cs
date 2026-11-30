@@ -18,7 +18,7 @@ public class SqlServerAllocationConcurrencyTests
     private static readonly Guid TestCrisisId =
         Guid.Parse("22222222-2222-2222-2222-222222222222");
 
-    [Fact]
+    [SqlServerFact]
     public async Task ConcurrentShelterAllocations_CannotExceedCapacity()
     {
         var options = await ResetDatabaseAsync();
@@ -75,7 +75,7 @@ public class SqlServerAllocationConcurrencyTests
         }
     }
 
-    [Fact]
+    [SqlServerFact]
     public async Task ConcurrentResourceAllocations_CannotExceedAvailableStock()
     {
         var options = await ResetDatabaseAsync();
@@ -138,7 +138,7 @@ public class SqlServerAllocationConcurrencyTests
         }
     }
 
-    [Fact]
+    [SqlServerFact]
     public async Task DemoteLastActiveAdmin_ShouldThrow()
     {
         var options = await ResetDatabaseAsync();
@@ -179,7 +179,7 @@ public class SqlServerAllocationConcurrencyTests
         }
     }
 
-    [Fact]
+    [SqlServerFact]
     public async Task DemoteAdmin_WhenAnotherActiveAdminExists_ShouldSucceed()
     {
         var options = await ResetDatabaseAsync();
@@ -235,7 +235,7 @@ public class SqlServerAllocationConcurrencyTests
         }
     }
 
-    [Fact]
+    [SqlServerFact]
     public async Task InactiveAdmin_ShouldNotCountAsRemainingAdmin()
     {
         var options = await ResetDatabaseAsync();

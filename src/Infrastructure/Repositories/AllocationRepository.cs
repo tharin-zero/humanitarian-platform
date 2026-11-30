@@ -23,6 +23,9 @@ public class AllocationRepository : IAllocationRepository
     public async Task<List<Allocation>> GetByRequestAsync(Guid requestId)
     {
         return await _context.Allocations
+            .AsNoTracking()
+            .Include(a => a.Shelter)
+            .Include(a => a.Resource)
             .Where(a => a.AssistanceRequestId == requestId)
             .OrderBy(a => a.AllocatedAt)
             .ToListAsync();

@@ -46,13 +46,48 @@ public class ReportsController : ControllerBase
     }
 
     [HttpGet("requests")]
-    public async Task<IActionResult> GetRequestReport([FromQuery] DateTime? fromUtc, [FromQuery] DateTime? toUtc, CancellationToken ct)
+    public async Task<IActionResult> GetRequestReport(
+        [FromQuery] DateTime? fromUtc,
+        [FromQuery] DateTime? toUtc,
+        [FromQuery] string? status = null,
+        [FromQuery] string? urgency = null,
+        [FromQuery] string? aidNeeded = null,
+        CancellationToken ct = default)
     {
         if (fromUtc.HasValue && toUtc.HasValue && fromUtc > toUtc)
             return BadRequest(new { message = "fromUtc must be earlier than or equal to toUtc." });
+
+        RequestStatus? parsedStatus = null;
+        UrgencyLevel? parsedUrgency = null;
+        ResourceCategory? parsedAid = null;
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            if (!Enum.TryParse(status, ignoreCase: true, out RequestStatus value) || !Enum.IsDefined(value))
+                return BadRequest(new { message = "Invalid request status." });
+            parsedStatus = value;
+        }
+
+        if (!string.IsNullOrWhiteSpace(urgency))
+        {
+            if (!Enum.TryParse(urgency, ignoreCase: true, out UrgencyLevel value) || !Enum.IsDefined(value))
+                return BadRequest(new { message = "Invalid urgency level." });
+            parsedUrgency = value;
+        }
+
+        if (!string.IsNullOrWhiteSpace(aidNeeded))
+        {
+            if (!Enum.TryParse(aidNeeded, ignoreCase: true, out ResourceCategory value) || !Enum.IsDefined(value))
+                return BadRequest(new { message = "Invalid aid type." });
+            parsedAid = value;
+        }
+
         var query = _db.AssistanceRequests.AsNoTracking().AsQueryable();
         if (fromUtc.HasValue) query = query.Where(x => x.CreatedAt >= fromUtc.Value);
         if (toUtc.HasValue) query = query.Where(x => x.CreatedAt < toUtc.Value);
+        if (parsedStatus.HasValue) query = query.Where(x => x.Status == parsedStatus.Value);
+        if (parsedUrgency.HasValue) query = query.Where(x => x.Urgency == parsedUrgency.Value);
+        if (parsedAid.HasValue) query = query.Where(x => x.AidNeeded == parsedAid.Value);
         var result = await query.GroupBy(x => new { x.Status, x.AidNeeded, x.Urgency })
             .Select(g => new { status = g.Key.Status, aidNeeded = g.Key.AidNeeded, urgency = g.Key.Urgency, count = g.Count(), peopleAffected = g.Sum(x => x.PeopleAffected) })
             .OrderBy(x => x.status).ThenBy(x => x.aidNeeded).ToListAsync(ct);

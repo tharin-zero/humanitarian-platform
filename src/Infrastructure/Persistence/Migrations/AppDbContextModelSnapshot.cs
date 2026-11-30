@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129110735_DiagnoseModelMismatch";
+    public override string LastMigrationId => "20261130150224_AddRequestStatusNotificationPreference";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -553,9 +553,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("EmailSentAt")
                     .HasColumnType("datetime2");
 
-                b.Property<DateTime?>("SmsSentAt")
-                    .HasColumnType("datetime2");
-
                 b.Property<string>("EventType")
                     .IsRequired()
                     .HasMaxLength(150)
@@ -579,6 +576,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime?>("ProcessedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("SmsSentAt")
                     .HasColumnType("datetime2");
 
                 b.Property<string>("Status")
@@ -814,6 +814,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(30)
                     .HasColumnType("nvarchar(30)");
 
+                b.Property<bool>("RequestStatusNotificationsEnabled")
+                    .HasColumnType("bit");
+
                 b.Property<string>("Role")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -838,6 +841,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         FullName = "Test Citizen",
                         IsActive = true,
                         PasswordHash = "$2b$12$V3692I936tFM/cX1p9miBOmwiQm8Jp9lmirzRC11odtdFP3idAkfq",
+                        RequestStatusNotificationsEnabled = true,
                         Role = "Citizen",
                         SmsNotificationsEnabled = false
                     });

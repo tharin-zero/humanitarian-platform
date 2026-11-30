@@ -9,16 +9,23 @@ public record AuditEventDto(
     Guid EntityId,
     Guid? PerformedByUserId,
     string Details,
-    DateTime OccurredAt)
+    DateTime OccurredAt,
+    string? PerformedByName = null,
+    string? PerformedByRole = null)
 {
-    public static AuditEventDto From(AuditEvent item) => new(
+    public static AuditEventDto From(
+        AuditEvent item,
+        string? performedByName = null,
+        string? performedByRole = null) => new(
         item.Id,
         item.Action,
         item.EntityType,
         item.EntityId,
         item.PerformedByUserId,
         item.Details,
-        item.OccurredAt);
+        item.OccurredAt,
+        performedByName ?? "System",
+        performedByRole);
 }
 
 public record AuditPageDto(

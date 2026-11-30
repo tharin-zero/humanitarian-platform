@@ -20,5 +20,6 @@ export const volunteersApi = {
   rejectAssignment(id) { return apiClient.post(`${endpoints.volunteers.assignments}/${id}/reject`); },
   startAssignment(id) { return apiClient.post(`${endpoints.volunteers.assignments}/${id}/start`); },
   completeAssignment(id, dto) { return apiClient.post(`${endpoints.volunteers.assignments}/${id}/complete`, dto); },
-  verifyAssignment(id) { return apiClient.post(`${endpoints.volunteers.assignments}/${id}/verify`); }
+  verifyAssignment(id) { return apiClient.post(`${endpoints.volunteers.assignments}/${id}/verify`); },
+  getAssignment(id) { return this.getAssignments().then(items => items.find(item => item.id === id) || null); }
 };

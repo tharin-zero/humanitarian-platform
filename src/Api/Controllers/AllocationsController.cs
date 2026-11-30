@@ -5,6 +5,7 @@ using Application.DTOs;
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Api.Controllers;
 
@@ -37,7 +38,9 @@ public class AllocationsController : ControllerBase
     }
 
     [HttpPost("shelter")]
-    public async Task<IActionResult> AllocateShelter(Guid requestId)
+    public async Task<IActionResult> AllocateShelter(
+        Guid requestId,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] AllocateShelterDto? body = null)
     {
         if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
@@ -45,7 +48,7 @@ public class AllocationsController : ControllerBase
         try
         {
             var allocation = await _service.AllocateShelterAsync(
-                requestId, userId);
+                requestId, userId, body?.ShelterId, body?.Quantity);
 
             if (allocation is null)
                 return NotFound();
@@ -56,14 +59,20 @@ public class AllocationsController : ControllerBase
         {
             return Forbid();
         }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (InvalidOperationException ex)
         {
-            return Conflict(ex.Message);
+            return Conflict(new { message = ex.Message });
         }
     }
 
     [HttpPost("resource")]
-    public async Task<IActionResult> AllocateResource(Guid requestId)
+    public async Task<IActionResult> AllocateResource(
+        Guid requestId,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] AllocateResourceDto? body = null)
     {
         if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
@@ -71,7 +80,7 @@ public class AllocationsController : ControllerBase
         try
         {
             var allocation = await _service.AllocateResourceAsync(
-                requestId, userId);
+                requestId, userId, body?.ResourceId, body?.Quantity);
 
             if (allocation is null)
                 return NotFound();
@@ -82,9 +91,13 @@ public class AllocationsController : ControllerBase
         {
             return Forbid();
         }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
         catch (InvalidOperationException ex)
         {
-            return Conflict(ex.Message);
+            return Conflict(new { message = ex.Message });
         }
     }
 }

@@ -1,7 +1,9 @@
 // Paths below are verified against src/Api/Controllers in the supplied backend.
 export const endpoints = Object.freeze({
   auth: { login: "/api/auth/login", register: "/api/auth/register" },
+  citizenProfile: "/api/users/me",
   requests: { collection: "/api/requests", mine: "/api/requests/mine", byId: (id) => `/api/requests/${id}`, status: (id) => `/api/requests/${id}/status` },
+  evidence: { collection: (requestId) => `/api/requests/${requestId}/evidence`, download: (requestId, fileId) => `/api/requests/${requestId}/evidence/${fileId}/download` },
   crises: { collection: "/api/crisisevents", byId: (id) => `/api/crisisevents/${id}`, activation: (id) => `/api/crisisevents/${id}/activation` },
   aiReview: { collection: (requestId) => `/api/requests/${requestId}/ai-review`, decision: (requestId) => `/api/requests/${requestId}/ai-review/decision` },
   resources: { collection: "/api/resources", byId: (id) => `/api/resources/${id}`, adjustments: (id) => `/api/resources/${id}/adjustments`, replenishments: (id) => `/api/resources/${id}/replenishments`, dispatches: (id) => `/api/resources/${id}/dispatches`, movements: (id) => `/api/resources/${id}/movements` },
@@ -14,5 +16,6 @@ export const endpoints = Object.freeze({
   adminUsers: { collection: "/api/admin/users", role: (id) => `/api/admin/users/${id}/role` },
   allocations: (requestId) => `/api/requests/${requestId}/allocations`,
   audit: "/api/audit",
+  integrations: { geocode: "/api/integrations/geocode" },
   decisionSupport: "/api/decision-support"
 });

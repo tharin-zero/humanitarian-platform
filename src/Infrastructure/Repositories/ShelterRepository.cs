@@ -33,6 +33,11 @@ public class ShelterRepository : IShelterRepository
         _context = context;
     }
 
+    public async Task<Shelter?> GetByIdAsync(Guid id)
+    {
+        return await _context.Shelters.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
+    }
+
     public async Task<List<Shelter>> GetOpenAsync()
     {
         return await _context.Shelters

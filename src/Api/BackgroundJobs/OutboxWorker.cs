@@ -66,44 +66,20 @@ public sealed class OutboxWorker : BackgroundService
             var job = JsonSerializer.Deserialize<NotificationJob>(item.Payload)
                 ?? throw new InvalidOperationException("Outbox notification payload is invalid.");
 
-            var repository = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
-            await repository.AddIfNotExistsAsync(new Notification
-            {
-                UserId = job.UserId,
-                Title = job.Title,
-                Message = job.Message,
-                DeduplicationKey = job.DeduplicationKey,
-                CreatedAt = DateTime.UtcNow
-            });
-
-            var recipient = await db.Users.AsNoTracking()
-                .Where(x => x.Id == job.UserId && x.IsActive)
-                .Select(x => new { x.Email, x.PhoneNumber, x.EmailNotificationsEnabled, x.SmsNotificationsEnabled })
-                .SingleOrDefaultAsync(token);
-            if (recipient is null)
-                throw new InvalidOperationException("Notification recipient does not exist or is inactive.");
-
-            if (recipient.EmailNotificationsEnabled && item.EmailSentAt is null)
-            {
-                var emailSender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
-                await emailSender.SendAsync(new EmailMessage(recipient.Email, job.Title, job.Message), token);
-                item.EmailSentAt = DateTime.UtcNow;
-                await db.SaveChangesAsync(token);
-            }
-
-            if (recipient.SmsNotificationsEnabled && !string.IsNullOrWhiteSpace(recipient.PhoneNumber) && item.SmsSentAt is null)
-            {
-                var smsSender = scope.ServiceProvider.GetRequiredService<ISmsSender>();
-                var smsBody = string.IsNullOrWhiteSpace(job.Title) ? job.Message : $"{job.Title}: {job.Message}";
-                await smsSender.SendAsync(new SmsMessage(recipient.PhoneNumber, smsBody), token);
-                item.SmsSentAt = DateTime.UtcNow;
-                await db.SaveChangesAsync(token);
-            }
+            await DeliverAsync(
+                db,
+                scope.ServiceProvider.GetRequiredService<INotificationRepository>(),
+                scope.ServiceProvider.GetRequiredService<IEmailSender>(),
+                scope.ServiceProvider.GetRequiredService<ISmsSender>(),
+                scope.ServiceProvider.GetRequiredService<IAuditRepository>(),
+                item,
+                job,
+                token);
 
             item.Status = "Processed";
             item.ProcessedAt = DateTime.UtcNow;
             item.LockedUntil = null;
-            item.LastError = null;
+            if (item.LastError != "Skipped: user preference") item.LastError = null;
             await db.SaveChangesAsync(token);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -119,6 +95,74 @@ public sealed class OutboxWorker : BackgroundService
         }
 
         return true;
+    }
+
+    public static async Task DeliverAsync(
+        AppDbContext db,
+        INotificationRepository notifications,
+        IEmailSender emailSender,
+        ISmsSender smsSender,
+        IAuditRepository audit,
+        OutboxMessage item,
+        NotificationJob job,
+        CancellationToken token)
+    {
+        var recipient = await db.Users.AsNoTracking()
+            .Where(x => x.Id == job.UserId && x.IsActive)
+            .Select(x => new
+            {
+                x.Email,
+                x.PhoneNumber,
+                x.EmailNotificationsEnabled,
+                x.SmsNotificationsEnabled,
+                x.RequestStatusNotificationsEnabled
+            })
+            .SingleOrDefaultAsync(token);
+        if (recipient is null)
+            throw new InvalidOperationException("Notification recipient does not exist or is inactive.");
+
+        if (job.Category == "RequestStatus" && !recipient.RequestStatusNotificationsEnabled)
+        {
+            await audit.AddAsync(new AuditEvent
+            {
+                Action = "NotificationSuppressed",
+                EntityType = nameof(OutboxMessage),
+                EntityId = item.Id,
+                PerformedByUserId = job.UserId,
+                Details = $"Suppressed {job.Category} notification for {job.UserId}: {job.DeduplicationKey}."
+            });
+
+            item.Status = "Processed";
+            item.ProcessedAt = DateTime.UtcNow;
+            item.LockedUntil = null;
+            item.LastError = "Skipped: user preference";
+            await db.SaveChangesAsync(token);
+            return;
+        }
+
+        await notifications.AddIfNotExistsAsync(new Notification
+        {
+            UserId = job.UserId,
+            Title = job.Title,
+            Message = job.Message,
+            DeduplicationKey = job.DeduplicationKey,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        if (recipient.EmailNotificationsEnabled && item.EmailSentAt is null)
+        {
+            await emailSender.SendAsync(new EmailMessage(recipient.Email, job.Title, job.Message), token);
+            item.EmailSentAt = DateTime.UtcNow;
+            await db.SaveChangesAsync(token);
+        }
+
+        if (recipient.SmsNotificationsEnabled && !string.IsNullOrWhiteSpace(recipient.PhoneNumber) && item.SmsSentAt is null)
+        {
+            var smsBody = string.IsNullOrWhiteSpace(job.Title) ? job.Message : $"{job.Title}: {job.Message}";
+            await smsSender.SendAsync(new SmsMessage(recipient.PhoneNumber, smsBody), token);
+            item.SmsSentAt = DateTime.UtcNow;
+            await db.SaveChangesAsync(token);
+        }
     }
 
     internal static async Task<Guid?> ClaimNextAsync(AppDbContext db, DateTime now, CancellationToken token)

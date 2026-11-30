@@ -15,9 +15,20 @@ public record AssistanceRequestResponseDto(
     double Latitude,
     double Longitude,
     Guid CrisisEventId,
-    DateTime CreatedAt)
+    DateTime CreatedAt,
+    string? RequestedByName = null)
 {
-    public static AssistanceRequestResponseDto From(AssistanceRequest r) => new(
+    public static AssistanceRequestResponseDto From(
+        AssistanceRequest r,
+        string? requestedByName = null) => new(
         r.Id, r.Title, r.Description, r.AidNeeded, r.PeopleAffected,
-        r.Urgency, r.Status, r.Latitude, r.Longitude, r.CrisisEventId, r.CreatedAt);
+        r.Urgency, r.Status, r.Latitude, r.Longitude, r.CrisisEventId,
+        r.CreatedAt, requestedByName ?? r.RequestedByUser?.FullName);
 }
+
+public record RequestListPageDto(
+    int Page,
+    int PageSize,
+    int TotalCount,
+    int TotalPages,
+    IReadOnlyList<AssistanceRequestResponseDto> Items);

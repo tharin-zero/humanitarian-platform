@@ -20,12 +20,22 @@ public class AuditRepository : IAuditRepository
         await _context.SaveChangesAsync();
     }
 
+    public Task<(List<AuditEvent> Items, int TotalCount)> GetPageAsync(
+        int page,
+        int pageSize,
+        string? action,
+        string? entityType,
+        Guid? performedByUserId) =>
+        GetPageAsync(page, pageSize, action, entityType, performedByUserId, null, null);
+
     public async Task<(List<AuditEvent> Items, int TotalCount)> GetPageAsync(
         int page,
         int pageSize,
         string? action,
         string? entityType,
-        Guid? performedByUserId)
+        Guid? performedByUserId,
+        DateTime? fromUtc,
+        DateTime? toUtc)
     {
         var query = _context.AuditEvents.AsNoTracking().AsQueryable();
 
@@ -38,6 +48,12 @@ public class AuditRepository : IAuditRepository
         if (performedByUserId.HasValue)
             query = query.Where(e => e.PerformedByUserId == performedByUserId.Value);
 
+        if (fromUtc.HasValue)
+            query = query.Where(e => e.OccurredAt >= fromUtc.Value);
+
+        if (toUtc.HasValue)
+            query = query.Where(e => e.OccurredAt < toUtc.Value);
+
         var totalCount = await query.CountAsync();
         var items = await query
             .OrderByDescending(e => e.OccurredAt)
@@ -47,5 +63,19 @@ public class AuditRepository : IAuditRepository
             .ToListAsync();
 
         return (items, totalCount);
+    }
+
+    public async Task<Dictionary<Guid, (string Name, string? Role)>> GetActorLabelsAsync(
+        IEnumerable<Guid> userIds)
+    {
+        var ids = userIds.Distinct().ToList();
+        if (ids.Count == 0) return new();
+
+        return await _context.Users.AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(
+                u => u.Id,
+                u => (string.IsNullOrWhiteSpace(u.FullName) ? u.Email : u.FullName,
+                      (string?)u.Role.ToString()));
     }
 }

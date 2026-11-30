@@ -97,7 +97,8 @@ public class AssistanceRequestService
                     request.RequestedByUserId,
                     "Request Status Updated",
                     $"Your assistance request '{request.Title}' is now {request.Status}.",
-                    $"request:{request.Id}:status:{request.Status}"
+                    $"request:{request.Id}:status:{request.Status}",
+                    "RequestStatus"
                 )
             );
 
@@ -108,6 +109,32 @@ public class AssistanceRequestService
     public Task<List<AssistanceRequest>> GetByUserAsync(Guid userId)
     {
         return _repository.GetByUserAsync(userId);
+    }
+
+    public async Task<RequestListPageDto> GetStaffPageAsync(
+        RequestStatus? status,
+        UrgencyLevel? urgency,
+        Guid? crisisEventId,
+        ResourceCategory? aidNeeded,
+        int page,
+        int pageSize)
+    {
+        if (page < 1)
+            throw new ArgumentException("Page must be at least 1.");
+
+        if (pageSize < 1 || pageSize > 100)
+            throw new ArgumentException("Page size must be between 1 and 100.");
+
+        var (items, totalCount) = await _repository.GetPageAsync(
+            status, urgency, crisisEventId, aidNeeded, page, pageSize);
+
+        return new RequestListPageDto(
+            page,
+            pageSize,
+            totalCount,
+            (int)Math.Ceiling(totalCount / (double)pageSize),
+            items.Select(r => AssistanceRequestResponseDto.From(
+                r, r.RequestedByUser?.FullName ?? r.RequestedByUser?.Email)).ToList());
     }
 
     private async Task EnsureActiveCitizenAsync(Guid userId)

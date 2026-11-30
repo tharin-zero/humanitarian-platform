@@ -4,5 +4,6 @@ public record NotificationJob(
     Guid UserId,
     string Title,
     string Message,
-    string DeduplicationKey
+    string DeduplicationKey,
+    string Category = "General"
 );

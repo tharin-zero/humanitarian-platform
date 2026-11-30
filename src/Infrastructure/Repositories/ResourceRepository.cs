@@ -33,6 +33,11 @@ public class ResourceRepository : IResourceRepository
         _context = context;
     }
 
+    public async Task<Resource?> GetByIdAsync(Guid id)
+    {
+        return await _context.Resources.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+    }
+
     public async Task<List<Resource>> GetByCategoryAsync(ResourceCategory category)
     {
         return await _context.Resources
