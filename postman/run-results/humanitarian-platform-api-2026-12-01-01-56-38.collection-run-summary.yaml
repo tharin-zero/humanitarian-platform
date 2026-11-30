@@ -1,0 +1,69 @@
+kind: postman-cli-collection-run-summary
+schemaVersion: 1
+runId: a494da7a-3ffe-4df7-a100-398f1b9a7e6a
+state: completed
+generatedAt: '2026-11-30T20:26:41.061Z'
+files:
+  summary: humanitarian-platform-api-2026-12-01-01-56-38.collection-run-summary.yaml
+  executions: humanitarian-platform-api-2026-12-01-01-56-38.collection-run-executions.yaml
+meta:
+  collection:
+    id: b8a0a83d-4c51-4fb8-9c4b-2a0c3c9e5012
+    name: Humanitarian Platform API
+    description:
+      content: Local API smoke-test collection. Set the variables in the accompanying environment before use.
+      type: text/plain
+  environment:
+    id: local-env
+    name: HumanitarianPlatform.local
+  started: '2026-11-30T20:26:38.895Z'
+  completed: '2026-11-30T20:26:41.061Z'
+  durationMs: 2166
+environment:
+  cli:
+    version: 1.95.0
+    userAgent: Postman CLI/1.95.0
+    agent: opencode
+  system:
+    os:
+      type: Windows_NT
+      platform: win32
+      arch: x64
+      release: 10.0.26100
+    hardware:
+      cpus: 6
+      totalMemory: 17124130816
+  isCI: false
+  ci: null
+  git:
+    branch: main
+    commit: b634c746d7aee7004f1e67428c2423de2a8208cf
+    commitShort: b634c74
+    remoteUrl: https://github.com/tharin-zero/test.git
+    dirty: true
+stats:
+  iterations:
+    executed: 1
+    errors: 0
+  executedRequests:
+    executed: 14
+    errors: 0
+  prerequestScripts:
+    executed: 0
+    errors: 0
+  postresponseScripts:
+    executed: 2
+    errors: 0
+  tests:
+    executed: 0
+    failed: 0
+  timeStats:
+    responseAverage: 83.28571428571429
+    responseMin: 6
+    responseMax: 302
+    responseStandardDeviation: 93.21743289706261
+transfers:
+  responseTotal: 9983
+failures: []
+executionsRecorded: 14
+simulation: null

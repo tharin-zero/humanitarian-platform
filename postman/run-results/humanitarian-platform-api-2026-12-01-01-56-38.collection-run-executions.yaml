@@ -1,0 +1,1231 @@
+---
+kind: postman-cli-collection-run-executions
+schemaVersion: 1
+runId: a494da7a-3ffe-4df7-a100-398f1b9a7e6a
+summaryFile: humanitarian-platform-api-2026-12-01-01-56-38.collection-run-summary.yaml
+collection:
+  id: b8a0a83d-4c51-4fb8-9c4b-2a0c3c9e5012
+  name: Humanitarian Platform API
+generatedAt: '2026-11-30T20:26:38.473Z'
+---
+iteration: 0
+cursorRef: 3cbbb91e-af09-46df-b8fb-e033ea690274
+item:
+  id: 64bd1cb8-d3e3-42ed-b2d9-dc5a6c153a14
+  name: Register Citizen
+  folders:
+    - Auth
+    - Register Citizen
+  fullName: Auth / Register Citizen
+  parent:
+    id: d46745d0-c88a-4983-9c3a-c28ddf425e45
+    name: Auth
+    folders:
+      - Auth
+request:
+  method: POST
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - auth
+      - register
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 8089cf2f-bd71-49f7-81c3-074d1d72f81b
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '101'
+      system: true
+  body:
+    mode: raw
+    raw: |-
+      {
+        "fullName": "Example Citizen",
+        "email": "citizen@example.local",
+        "password": "ChangeMe123!"
+      }
+    options:
+      raw:
+        language: json
+response:
+  id: a9f20b85-7f5c-46b4-a2fe-30f348ae227f
+  code: 201
+  status: Created
+  responseTime: 302
+  responseSize: 508
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:38 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjODU2ZmU5ZS04MmIwLTQ4MTEtODVjYi1jNmFjZGM1ZDZhZDIiLCJuYW1lIjoiRXhhbXBsZSBDaXRpemVuIiwiZW1haWwiOiJjaXRpemVuQGV4YW1wbGUubG9jYWwiLCJyb2xlIjoiQ2l0aXplbiIsImV4cCI6MTc5NjA5OTE5OSwiaXNzIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQXBpIiwiYXVkIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQ2xpZW50In0.X9Qd42Egamk8amA89H_CTCyR14Y6JJWDPAK5jP1Uji8","expiresAtUtc":"2026-12-01T04:26:39.2604501Z","userId":"c856fe9e-82b0-4811-85cb-c6acdc5d6ad2","fullName":"Example Citizen","role":"Citizen"}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: c97be7f0-8724-4522-acb0-d41e10adda85
+item:
+  id: f4c7ea85-9763-49b6-9cfa-d1cf1b3a6578
+  name: Login Citizen
+  folders:
+    - Auth
+    - Login Citizen
+  fullName: Auth / Login Citizen
+  parent:
+    id: d46745d0-c88a-4983-9c3a-c28ddf425e45
+    name: Auth
+    folders:
+      - Auth
+request:
+  method: POST
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - auth
+      - login
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 50869f60-6d5b-4131-b7ae-2841d01d748a
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '68'
+      system: true
+  body:
+    mode: raw
+    raw: |-
+      {
+        "email": "citizen@example.local",
+        "password": "ChangeMe123!"
+      }
+    options:
+      raw:
+        language: json
+response:
+  id: 3e80b188-f7e5-403b-ab8f-52530276d0ec
+  code: 200
+  status: OK
+  responseTime: 273
+  responseSize: 508
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:38 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjODU2ZmU5ZS04MmIwLTQ4MTEtODVjYi1jNmFjZGM1ZDZhZDIiLCJuYW1lIjoiRXhhbXBsZSBDaXRpemVuIiwiZW1haWwiOiJjaXRpemVuQGV4YW1wbGUubG9jYWwiLCJyb2xlIjoiQ2l0aXplbiIsImV4cCI6MTc5NjA5OTE5OSwiaXNzIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQXBpIiwiYXVkIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQ2xpZW50In0.X9Qd42Egamk8amA89H_CTCyR14Y6JJWDPAK5jP1Uji8","expiresAtUtc":"2026-12-01T04:26:39.6032933Z","userId":"c856fe9e-82b0-4811-85cb-c6acdc5d6ad2","fullName":"Example Citizen","role":"Citizen"}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 65521d4d-477a-4a24-a27d-b4bfc75c0f09
+item:
+  id: d11644b9-cc6f-4bb6-81a9-f6addfe7ca7c
+  name: Create Request
+  folders:
+    - Assistance Requests
+    - Create Request
+  fullName: Assistance Requests / Create Request
+  parent:
+    id: c2472be2-9417-4f75-9640-68f4409e8dab
+    name: Assistance Requests
+    folders:
+      - Assistance Requests
+request:
+  method: POST
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJuYW1lIjoiVGVzdCBDaXRpemVuIiwiZW1haWwiOiJjaXRpemVuQHRlc3QubG9jYWwiLCJyb2xlIjoiQ2l0aXplbiIsImV4cCI6MTc5NjA5OTE3MSwiaXNzIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQXBpIiwiYXVkIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQ2xpZW50In0.-mq_XGQskQR_4YxNySdqgKumuS-v261C_xxNEPp_osc
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 74648c70-8315-4df1-a10c-71ae8dc0808b
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '248'
+      system: true
+  body:
+    mode: raw
+    raw: |-
+      {
+        "title": "Emergency food assistance",
+        "description": "Food support required after flooding.",
+        "aidNeeded": "Food",
+        "peopleAffected": 5,
+        "latitude": -17.8,
+        "longitude": 31.05,
+        "crisisEventID": "22222222-2222-2222-2222-222222222222"
+      }
+    options:
+      raw:
+        language: json
+response:
+  id: db1cb419-5724-4f59-91c6-e8163a629ab1
+  code: 201
+  status: Created
+  responseTime: 65
+  responseSize: 379
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:38 GMT
+    - key: Server
+      value: Kestrel
+    - key: Location
+      value: http://127.0.0.1:5080/api/Requests/6fd579a0-a54a-4d03-a7d9-7adde157e7cc
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"id":"6fd579a0-a54a-4d03-a7d9-7adde157e7cc","title":"Emergency food assistance","description":"Food support required after flooding.","aidNeeded":"Food","peopleAffected":5,"urgency":"Medium","status":"Submitted","latitude":-17.8,"longitude":31.05,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T20:26:39.7137698Z","requestedByName":"Test Citizen"}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: c724eb10-d393-4e6f-a3e4-a87871cb6aed
+item:
+  id: 4b9da22d-c21c-48fc-b081-94823665031b
+  name: Get My Requests
+  folders:
+    - Assistance Requests
+    - Get My Requests
+  fullName: Assistance Requests / Get My Requests
+  parent:
+    id: c2472be2-9417-4f75-9640-68f4409e8dab
+    name: Assistance Requests
+    folders:
+      - Assistance Requests
+request:
+  method: GET
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - mine
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJuYW1lIjoiVGVzdCBDaXRpemVuIiwiZW1haWwiOiJjaXRpemVuQHRlc3QubG9jYWwiLCJyb2xlIjoiQ2l0aXplbiIsImV4cCI6MTc5NjA5OTE3MSwiaXNzIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQXBpIiwiYXVkIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQ2xpZW50In0.-mq_XGQskQR_4YxNySdqgKumuS-v261C_xxNEPp_osc
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: c2217a29-530d-416c-9e4b-1cc7078f7606
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+response:
+  id: 4aff4b95-a191-4eb9-bafa-d3ba7d2c98fb
+  code: 200
+  status: OK
+  responseTime: 6
+  responseSize: 3214
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '[{"id":"6fd579a0-a54a-4d03-a7d9-7adde157e7cc","title":"Emergency food assistance","description":"Food support required after flooding.","aidNeeded":"Food","peopleAffected":5,"urgency":"Medium","status":"Submitted","latitude":-17.8,"longitude":31.05,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T20:26:39.7137698","requestedByName":"Test Citizen"},{"id":"76343f5d-5be3-440e-a14a-96b7d6f8c58c","title":"Food","description":"Food","aidNeeded":"Food","peopleAffected":30,"urgency":"High","status":"UnderReview","latitude":6.762743,"longitude":81.038053,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T17:12:54.856831","requestedByName":"Test Citizen"},{"id":"421a14bd-38e5-4bfa-a420-0b9cbbc67ce8","title":"Need Food","description":"Food","aidNeeded":"Food","peopleAffected":1,"urgency":"Medium","status":"Submitted","latitude":6.690566,"longitude":80.654755,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T16:47:52.1103233","requestedByName":"Test Citizen"},{"id":"3f6a2920-98bb-4568-9034-2891cd114c91","title":"Water`","description":"Need Water","aidNeeded":"Water","peopleAffected":12,"urgency":"Medium","status":"Submitted","latitude":6.736234,"longitude":80.402756,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T16:21:23.1074092","requestedByName":"Test Citizen"},{"id":"e471aee2-ed5c-4ae2-9b63-d34d3cb26f76","title":"Need food","description":"need food","aidNeeded":"Food","peopleAffected":12,"urgency":"Medium","status":"UnderReview","latitude":7.336083,"longitude":81.06348,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T16:18:41.4361843","requestedByName":"Test Citizen"},{"id":"9a56ff91-f32a-4a15-b150-f815e12792fe","title":"Need Water","description":"We need water","aidNeeded":"Water","peopleAffected":23,"urgency":"Medium","status":"Submitted","latitude":7.192125,"longitude":80.763309,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T15:40:13.8001602","requestedByName":"Test Citizen"},{"id":"66666666-6666-6666-6666-666666666663","title":"Food parcels for approved request","description":"Approved request used for allocation demonstrations.","aidNeeded":"Food","peopleAffected":4,"urgency":"Medium","status":"Approved","latitude":-17.84,"longitude":31.04,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T15:21:34.4666667","requestedByName":"Test Citizen"},{"id":"4ae43643-ff30-4706-be1d-1db0b9484509","title":"Test Request 001","description":"Need Water","aidNeeded":"Water","peopleAffected":12,"urgency":"Medium","status":"Submitted","latitude":6.443674,"longitude":80.884094,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T14:00:28.2639633","requestedByName":"Test Citizen"},{"id":"66666666-6666-6666-6666-666666666661","title":"Flood family needs food","description":"Family of five displaced by flooding.","aidNeeded":"Food","peopleAffected":5,"urgency":"High","status":"Submitted","latitude":-17.81,"longitude":31.03,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T13:21:34.4666667","requestedByName":"Test Citizen"}]'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 8c2e4155-2f24-43bf-9d5b-fd4c049ffb09
+item:
+  id: e21202be-db6c-49f1-b180-c8bc8e0a8ee2
+  name: Get Request by ID
+  folders:
+    - Assistance Requests
+    - Get Request by ID
+  fullName: Assistance Requests / Get Request by ID
+  parent:
+    id: c2472be2-9417-4f75-9640-68f4409e8dab
+    name: Assistance Requests
+    folders:
+      - Assistance Requests
+request:
+  method: GET
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJuYW1lIjoiVGVzdCBDaXRpemVuIiwiZW1haWwiOiJjaXRpemVuQHRlc3QubG9jYWwiLCJyb2xlIjoiQ2l0aXplbiIsImV4cCI6MTc5NjA5OTE3MSwiaXNzIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQXBpIiwiYXVkIjoiSHVtYW5pdGFyaWFuUGxhdGZvcm0uQ2xpZW50In0.-mq_XGQskQR_4YxNySdqgKumuS-v261C_xxNEPp_osc
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: d7bfa15f-efaa-49c6-8a46-66025b4346b4
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+response:
+  id: 58458803-f469-4fb3-9d64-69885621bd1d
+  code: 200
+  status: OK
+  responseTime: 15
+  responseSize: 401
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"id":"66666666-6666-6666-6666-666666666663","title":"Food parcels for approved request","description":"Approved request used for allocation demonstrations.","aidNeeded":"Food","peopleAffected":4,"urgency":"Medium","status":"Approved","latitude":-17.84,"longitude":31.04,"crisisEventId":"22222222-2222-2222-2222-222222222222","createdAt":"2026-11-30T15:21:34.4666667","requestedByName":"Test Citizen"}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 4653b905-dcd7-4348-b3f4-422b3114383d
+item:
+  id: 51abdcfc-3ba5-499b-bf62-2ebdfe6b9bc8
+  name: Change Request Status (Coordinator)
+  folders:
+    - Assistance Requests
+    - Change Request Status (Coordinator)
+  fullName: Assistance Requests / Change Request Status (Coordinator)
+  parent:
+    id: c2472be2-9417-4f75-9640-68f4409e8dab
+    name: Assistance Requests
+    folders:
+      - Assistance Requests
+request:
+  method: PATCH
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+      - status
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 110b5de8-fd2a-420a-bb66-4737dd92e981
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '29'
+      system: true
+  body:
+    mode: raw
+    raw: |-
+      {
+        "status": "UnderReview"
+      }
+    options:
+      raw:
+        language: json
+response:
+  id: 000d4aab-0fd8-4b5b-af61-4723629ba286
+  code: 409
+  status: Conflict
+  responseTime: 136
+  responseSize: 64
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"message":"Cannot change status from Approved to UnderReview."}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: bd7ff13b-1cca-4fc2-93e3-11c401a26dae
+item:
+  id: 383b9102-4378-44bb-9844-51b0f7972386
+  name: Create AI Review
+  folders:
+    - AI Review (Coordinator)
+    - Create AI Review
+  fullName: AI Review (Coordinator) / Create AI Review
+  parent:
+    id: 65c25953-f8bc-4dba-b0cc-12d6b0f3b6e0
+    name: AI Review (Coordinator)
+    folders:
+      - AI Review (Coordinator)
+request:
+  method: POST
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+      - ai-review
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 9790b475-4a14-43ae-a3d1-31e186b51dbd
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '0'
+      system: true
+response:
+  id: 00e61160-3f0a-4b4c-8211-07cde7937a2a
+  code: 409
+  status: Conflict
+  responseTime: 15
+  responseSize: 58
+  headers:
+    - key: Content-Type
+      value: text/plain; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: A review can't be requested while the request is Approved.
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 409e3ce1-b830-4048-bca8-380d7c15670c
+item:
+  id: e96132f6-f59f-41e8-b34c-d8e26a83f4b5
+  name: Get AI Review
+  folders:
+    - AI Review (Coordinator)
+    - Get AI Review
+  fullName: AI Review (Coordinator) / Get AI Review
+  parent:
+    id: 65c25953-f8bc-4dba-b0cc-12d6b0f3b6e0
+    name: AI Review (Coordinator)
+    folders:
+      - AI Review (Coordinator)
+request:
+  method: GET
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+      - ai-review
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 41350a63-6044-4d64-84bf-65a72d03f061
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+response:
+  id: 58b06a7f-4b33-44f2-955e-f1b6b001fb46
+  code: 404
+  status: Not Found
+  responseTime: 23
+  responseSize: 162
+  headers:
+    - key: Content-Type
+      value: application/problem+json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-b1fa6d056ee841e1dc4d6627caaf4db7-af2dba4a00ccceb5-02"}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 955b5991-4fc1-41c0-9418-f3d6984f2741
+item:
+  id: a2e2518b-4869-4b4b-ae0f-e66ef2b83d05
+  name: Submit Human Decision
+  folders:
+    - AI Review (Coordinator)
+    - Submit Human Decision
+  fullName: AI Review (Coordinator) / Submit Human Decision
+  parent:
+    id: 65c25953-f8bc-4dba-b0cc-12d6b0f3b6e0
+    name: AI Review (Coordinator)
+    folders:
+      - AI Review (Coordinator)
+request:
+  method: POST
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+      - ai-review
+      - decision
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 52ccd2e9-7d04-449b-a14b-0ab5aeb2a7b2
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '100'
+      system: true
+  body:
+    mode: raw
+    raw: |-
+      {
+        "decision": "Approved",
+        "finalUrgency": "Medium",
+        "reason": "Reviewed by the coordinator."
+      }
+    options:
+      raw:
+        language: json
+response:
+  id: 97fc18bf-866d-4490-8b85-3fcd283dd447
+  code: 404
+  status: Not Found
+  responseTime: 28
+  responseSize: 162
+  headers:
+    - key: Content-Type
+      value: application/problem+json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-d1cbe3eeaa173fe54e0d32e74d088a85-e709bdc27a0caab4-02"}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 375649be-ad8b-49ed-941c-cc8f1f476e88
+item:
+  id: 71288e65-16f9-4ffd-b999-4355c28a4187
+  name: List Allocations
+  folders:
+    - Allocations (Coordinator)
+    - List Allocations
+  fullName: Allocations (Coordinator) / List Allocations
+  parent:
+    id: 99222e82-ef6e-4ef6-ba56-4b0740aa6017
+    name: Allocations (Coordinator)
+    folders:
+      - Allocations (Coordinator)
+request:
+  method: GET
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+      - allocations
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 9b738952-4162-40d9-b3d5-ca41191db60b
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+response:
+  id: 86a596c1-6ea6-411e-9dcd-5ecde7882000
+  code: 200
+  status: OK
+  responseTime: 29
+  responseSize: 2
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '[]'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 43593bb6-bf7a-4c2b-af1c-94f0675922a2
+item:
+  id: 91c50062-c4bb-4875-9326-23fef5624f25
+  name: Allocate Shelter
+  folders:
+    - Allocations (Coordinator)
+    - Allocate Shelter
+  fullName: Allocations (Coordinator) / Allocate Shelter
+  parent:
+    id: 99222e82-ef6e-4ef6-ba56-4b0740aa6017
+    name: Allocations (Coordinator)
+    folders:
+      - Allocations (Coordinator)
+request:
+  method: POST
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+      - allocations
+      - shelter
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 54d845ea-19dc-4256-ac47-250f660c4949
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '0'
+      system: true
+response:
+  id: 91afc43f-6ba7-43b1-b487-02c192f613fb
+  code: 200
+  status: OK
+  responseTime: 135
+  responseSize: 300
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:39 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"id":"67f77182-8d6a-4631-b9a5-753474875efc","assistanceRequestId":"66666666-6666-6666-6666-666666666663","shelterId":"33333333-3333-3333-3333-333333333331","resourceId":null,"quantity":4,"allocatedAt":"2026-11-30T20:26:40.6178876Z","shelterName":"Test Shelter North","resourceName":null,"unit":null}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: ab8660f3-cc6e-473b-bfb3-d5a151ce38a1
+item:
+  id: 285dd1c2-4d77-4c2b-9097-bcebd793ecbf
+  name: Allocate Resource
+  folders:
+    - Allocations (Coordinator)
+    - Allocate Resource
+  fullName: Allocations (Coordinator) / Allocate Resource
+  parent:
+    id: 99222e82-ef6e-4ef6-ba56-4b0740aa6017
+    name: Allocations (Coordinator)
+    folders:
+      - Allocations (Coordinator)
+request:
+  method: POST
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - requests
+      - 66666666-6666-6666-6666-666666666663
+      - allocations
+      - resource
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: b25344dd-4255-4605-b4dd-157f3e7ed6f9
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '0'
+      system: true
+response:
+  id: 15be76f0-ccfb-4a42-97af-cda533acb0f7
+  code: 200
+  status: OK
+  responseTime: 90
+  responseSize: 300
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:40 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"id":"d5d290e8-be2b-4cd9-820c-5e55c8c72634","assistanceRequestId":"66666666-6666-6666-6666-666666666663","shelterId":null,"resourceId":"44444444-4444-4444-4444-444444444441","quantity":4,"allocatedAt":"2026-11-30T20:26:40.8025792Z","shelterName":null,"resourceName":"Test Food Store","unit":"packs"}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 20260776-2cca-438a-afc4-7f3cbeb898ed
+item:
+  id: 2be64831-b172-4605-af75-a725ec419a68
+  name: List Audit Events
+  folders:
+    - Audit and Administration
+    - List Audit Events
+  fullName: Audit and Administration / List Audit Events
+  parent:
+    id: 77baf63b-76cd-46db-a4dd-9c5d8f3e9c16
+    name: Audit and Administration
+    folders:
+      - Audit and Administration
+request:
+  method: GET
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - audit
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query:
+      - key: page
+        value: '1'
+      - key: pageSize
+        value: '25'
+    variable: []
+  headers:
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTEiLCJuYW1lIjoiVGVzdCBDb29yZGluYXRvciIsImVtYWlsIjoiY29vcmRpbmF0b3IudGVzdEB0ZXN0LmxvY2FsIiwicm9sZSI6IkNvb3JkaW5hdG9yIiwiZXhwIjoxNzk2MDk5MTcxLCJpc3MiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5BcGkiLCJhdWQiOiJIdW1hbml0YXJpYW5QbGF0Zm9ybS5DbGllbnQifQ.yQTSjxAzc_NFoxOm2ayeZldoxduvuZgMttU9dGmpqhg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 50c40c6e-db88-4850-a3a0-1ffc39b57b96
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+response:
+  id: e68497db-f9d7-440c-8279-e4e2222e1721
+  code: 200
+  status: OK
+  responseTime: 16
+  responseSize: 3738
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:40 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"page":1,"pageSize":25,"totalCount":9,"totalPages":1,"items":[{"id":"0a4d3a66-18d1-4ce8-8aca-74d24cd09bc3","action":"ResourceAllocated","entityType":"Allocation","entityId":"d5d290e8-be2b-4cd9-820c-5e55c8c72634","performedByUserId":"55555555-5555-5555-5555-555555555551","details":"Allocated 4 units of Food from Test Food Store for request 66666666-6666-6666-6666-666666666663.","occurredAt":"2026-11-30T20:26:40.8330604","performedByName":"Test Coordinator","performedByRole":"Coordinator"},{"id":"5de647bf-74f0-4313-ba51-caf25a3399a2","action":"ShelterAllocated","entityType":"Allocation","entityId":"67f77182-8d6a-4631-b9a5-753474875efc","performedByUserId":"55555555-5555-5555-5555-555555555551","details":"Allocated 4 people to shelter Test Shelter North for request 66666666-6666-6666-6666-666666666663.","occurredAt":"2026-11-30T20:26:40.6598338","performedByName":"Test Coordinator","performedByRole":"Coordinator"},{"id":"e25648cd-a5a1-4f37-9cb1-d3fb78eb293a","action":"AiRecommendationReviewed","entityType":"AiRecommendation","entityId":"c2dd52a2-015e-4a76-bd7f-cfe3462d244b","performedByUserId":"44444444-4444-4444-4444-444444444444","details":"Decision Approved; final urgency High; reason: none","occurredAt":"2026-11-30T17:13:21.1808139","performedByName":"Test Coordinator","performedByRole":"Coordinator"},{"id":"c999fa40-fb57-4d35-83d6-e03704047ce7","action":"AiRecommendationCreated","entityType":"AiRecommendation","entityId":"c2dd52a2-015e-4a76-bd7f-cfe3462d244b","performedByUserId":"44444444-4444-4444-4444-444444444444","details":"Suggested High (confidence 0.50) for request 76343f5d-5be3-440e-a14a-96b7d6f8c58c. Rule-based placeholder: 30 people affected (20 to 99).","occurredAt":"2026-11-30T17:13:16.2345403","performedByName":"Test Coordinator","performedByRole":"Coordinator"},{"id":"47dd7b9d-b016-4a08-adc9-d2158f7e7325","action":"ShelterCreated","entityType":"ShelterOrResource","entityId":"a0e6d4eb-c28c-45a4-817f-b5fccb6d6e12","performedByUserId":"44444444-4444-4444-4444-444444444444","details":"Pitipana","occurredAt":"2026-11-30T17:10:30.5677451","performedByName":"Test Coordinator","performedByRole":"Coordinator"},{"id":"902c3c09-343b-4cb0-a025-e34b111cc633","action":"ShelterCreated","entityType":"ShelterOrResource","entityId":"8d688d9b-cb75-4eb3-af02-30f30941a76c","performedByUserId":"44444444-4444-4444-4444-444444444444","details":"Pitipana","occurredAt":"2026-11-30T16:46:59.2159772","performedByName":"Test Coordinator","performedByRole":"Coordinator"},{"id":"02187fdc-a6f8-4c55-b27d-397b7431ad54","action":"AiRecommendationReviewed","entityType":"AiRecommendation","entityId":"bd1e80bb-d42e-4a41-ae9d-38b704b712c8","performedByUserId":"55555555-5555-5555-5555-555555555555","details":"Decision Approved; final urgency Medium; reason: none","occurredAt":"2026-11-30T16:19:52.9111092","performedByName":"Test Admin","performedByRole":"Admin"},{"id":"e701a16d-4865-4d1a-8e07-58c78cca2370","action":"AiRecommendationCreated","entityType":"AiRecommendation","entityId":"bd1e80bb-d42e-4a41-ae9d-38b704b712c8","performedByUserId":"55555555-5555-5555-5555-555555555555","details":"Suggested Medium (confidence 0.50) for request e471aee2-ed5c-4ae2-9b63-d34d3cb26f76. Rule-based placeholder: 12 people affected (5 to 19).","occurredAt":"2026-11-30T16:19:48.8641963","performedByName":"Test Admin","performedByRole":"Admin"},{"id":"7534cbd2-4e36-4890-a850-9fc1db081d58","action":"VolunteerProfileCreated","entityType":"Volunteer","entityId":"c4bd34cd-7fb6-43f1-8589-2abeb3dbcb3c","performedByUserId":"33333333-3333-3333-3333-333333333333","details":"33333333-3333-3333-3333-333333333333","occurredAt":"2026-11-30T14:03:43.5279906","performedByName":"Test Volunteer","performedByRole":"Volunteer"}]}'
+tests: []
+errors: []
+---
+iteration: 0
+cursorRef: 3e945a6a-e895-4e41-8b2f-728a3e9c9cf9
+item:
+  id: 64dfe7e0-8aa0-4f34-8496-5625ef047425
+  name: Change User Role (Admin)
+  folders:
+    - Audit and Administration
+    - Change User Role (Admin)
+  fullName: Audit and Administration / Change User Role (Admin)
+  parent:
+    id: 77baf63b-76cd-46db-a4dd-9c5d8f3e9c16
+    name: Audit and Administration
+    folders:
+      - Audit and Administration
+request:
+  method: PATCH
+  url:
+    protocol: http
+    port: '5080'
+    path:
+      - api
+      - admin
+      - users
+      - 55555555-5555-5555-5555-555555555554
+      - role
+    host:
+      - '127'
+      - '0'
+      - '0'
+      - '1'
+    query: []
+    variable: []
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTU1NTU1NS01NTU1LTU1NTUtNTU1NS01NTU1NTU1NTU1NTIiLCJuYW1lIjoiVGVzdCBBZG1pbmlzdHJhdG9yIiwiZW1haWwiOiJhZG1pbi50ZXN0QHRlc3QubG9jYWwiLCJyb2xlIjoiQWRtaW4iLCJleHAiOjE3OTYwOTkxNzEsImlzcyI6Ikh1bWFuaXRhcmlhblBsYXRmb3JtLkFwaSIsImF1ZCI6Ikh1bWFuaXRhcmlhblBsYXRmb3JtLkNsaWVudCJ9.8y4y-E6WVZ7Ik0rzvDQOIv-cvXbd99o_3xFT29xgqSg
+    - key: User-Agent
+      value: PostmanRuntime/7.57.0
+      system: true
+    - key: Accept
+      value: '*/*'
+      system: true
+    - key: Cache-Control
+      value: no-cache
+      system: true
+    - key: Postman-Token
+      value: 239533c8-bdf8-44b0-bdce-9894da5d9ac6
+      system: true
+    - key: Host
+      value: 127.0.0.1:5080
+      system: true
+    - key: Accept-Encoding
+      value: gzip, deflate, br
+      system: true
+    - key: Connection
+      value: keep-alive
+      system: true
+    - key: Content-Length
+      value: '27'
+      system: true
+  body:
+    mode: raw
+    raw: |-
+      {
+        "role": "Coordinator"
+      }
+    options:
+      raw:
+        language: json
+response:
+  id: 366d74d5-d6e9-47b6-bd62-2ec3b1cd860b
+  code: 200
+  status: OK
+  responseTime: 33
+  responseSize: 187
+  headers:
+    - key: Content-Type
+      value: application/json; charset=utf-8
+    - key: Date
+      value: Mon, 30 Nov 2026 20:26:40 GMT
+    - key: Server
+      value: Kestrel
+    - key: Transfer-Encoding
+      value: chunked
+    - key: X-Content-Type-Options
+      value: nosniff
+    - key: X-Frame-Options
+      value: DENY
+    - key: Referrer-Policy
+      value: no-referrer
+  body: '{"id":"55555555-5555-5555-5555-555555555554","fullName":"Second Citizen","email":"citizen2.test@test.local","role":"Coordinator","isActive":true,"createdAt":"2026-11-30T15:21:34.4566667"}'
+tests: []
+errors: []

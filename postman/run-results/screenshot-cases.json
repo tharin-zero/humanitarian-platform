@@ -1,0 +1,50 @@
+﻿[
+    {
+        "name":  "01-login-citizen",
+        "method":  "POST",
+        "url":  "/api/auth/login",
+        "status":  0,
+        "request":  "{\r\n    \"password\":  \"Demo123!\",\r\n    \"email\":  \"citizen@test.local\"\r\n}",
+        "response":  "A parameter cannot be found that matches parameter name \u0027SkipHttpErrorCheck\u0027."
+    },
+    {
+        "name":  "02-requests-mine",
+        "method":  "GET",
+        "url":  "/api/requests/mine",
+        "status":  0,
+        "request":  "",
+        "response":  "A parameter cannot be found that matches parameter name \u0027SkipHttpErrorCheck\u0027."
+    },
+    {
+        "name":  "03-create-request",
+        "method":  "POST",
+        "url":  "/api/requests",
+        "status":  0,
+        "request":  "{\r\n    \"description\":  \"Created for Postman result capture\",\r\n    \"aidNeeded\":  \"Food\",\r\n    \"latitude\":  -17.81,\r\n    \"crisisEventID\":  \"22222222-2222-2222-2222-222222222222\",\r\n    \"peopleAffected\":  2,\r\n    \"title\":  \"Screenshot run request\",\r\n    \"longitude\":  31.03\r\n}",
+        "response":  "A parameter cannot be found that matches parameter name \u0027SkipHttpErrorCheck\u0027."
+    },
+    {
+        "name":  "04-get-request-by-id",
+        "method":  "GET",
+        "url":  "/api/requests/9b4ec3b2-7341-4942-9c57-22bf4140c6a6",
+        "status":  0,
+        "request":  "",
+        "response":  "A parameter cannot be found that matches parameter name \u0027SkipHttpErrorCheck\u0027."
+    },
+    {
+        "name":  "05-coordinator-audit",
+        "method":  "GET",
+        "url":  "/api/audit?page=1\u0026pageSize=10",
+        "status":  0,
+        "request":  "",
+        "response":  "A parameter cannot be found that matches parameter name \u0027SkipHttpErrorCheck\u0027."
+    },
+    {
+        "name":  "06-admin-role-change",
+        "method":  "PATCH",
+        "url":  "/api/admin/users/55555555-5555-5555-5555-555555555554/role",
+        "status":  0,
+        "request":  "{\r\n    \"role\":  \"Citizen\"\r\n}",
+        "response":  "A parameter cannot be found that matches parameter name \u0027SkipHttpErrorCheck\u0027."
+    }
+]
